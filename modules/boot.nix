@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  options,
   pkgs,
   ...
 }:
@@ -56,8 +57,13 @@ in
       ln -s "$dtb" "$out/m1n1.dtb"
     '';
 
-    boot.initrd.systemd.enable = true;
-    boot.initrd.systemd.tpm2.enable = lib.mkDefault false;
+    boot.initrd.systemd = {
+      tpm2.enable = lib.mkDefault false;
+    }
+    # NixOS exposes a boolean here only while it still supports scripted initrd.
+    // lib.optionalAttrs ((options.boot.initrd.systemd.enable.type.name or null) == "bool") {
+      enable = true;
+    };
     boot.initrd.compressor = "gzip";
 
     environment.systemPackages = [
