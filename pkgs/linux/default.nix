@@ -52,7 +52,8 @@
     {
       # m1n1 boots Image.gz.
       buildFlags = map (flag: if flag == "Image" then "Image.gz" else flag) old.buildFlags;
-      installTargets = [ "zinstall" ];
+      # Keep the module and device-tree targets provided by Nixpkgs.
+      installTargets = map (target: if target == "install" then "zinstall" else target) old.installTargets;
     }
     // lib.optionalAttrs useCcache {
       # Structured attributes export only env.
