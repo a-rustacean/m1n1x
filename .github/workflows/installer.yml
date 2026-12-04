@@ -1,0 +1,120 @@
+name: Installer kits
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: installer-kits-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build ${{ matrix.board }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [j773g, j713]
+    env:
+      BOARD: ${{ matrix.board }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Free runner disk space for the kernel and root image
+        run: |
+          sudo rm -rf -- /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/powershell /usr/share/swift /opt/hostedtoolcache
+          df -h /
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      - name: Build and verify the kit
+        run: |
+          nix build -L ".#packages.aarch64-linux.$BOARD.installer-kit" -o result-kit
+          test "$(cat result-kit/board)" = "$BOARD"
+          (cd result-kit && sha256sum --check --quiet SHA256SUMS)
+
+      - name: Archive the kit
+        run: |
+          mkdir -p dist
+          archive="m1n1x-$BOARD.tar.gz"
+          # The OS image inside the kit is already compressed.
+          tar -C result-kit -cf - . | gzip -n -1 > "dist/$archive"
+          cd dist
+          sha256sum "$archive" > "$archive.sha256"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-kit-${{ matrix.board }}
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+          retention-days: 7
+
+  publish:
+    name: Publish both kits
+    if: github.repository == 'a-rustacean/m1n1x' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: installer-kit-*
+          merge-multiple: true
+          path: dist
+
+      - name: Publish the release
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          assets=()
+          for board in j773g j713; do
+            archive="m1n1x-$board.tar.gz"
+            sha256sum --check --strict "$archive.sha256"
+            assets+=("$archive" "$archive.sha256")
+          done
+
+          main_sha() {
+            gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha
+          }
+          head_sha=$(main_sha)
+          if [[ $head_sha != "$GITHUB_SHA" ]]; then
+            echo 'A newer commit is on main. Skipping this release.'
+            exit 0
+          fi
+
+          tag="installer-$GITHUB_SHA"
+          if draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [[ $draft == false ]]; then
+              echo "Release $tag is already published."
+              exit 0
+            fi
+          else
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+              --title "Installer kits (${GITHUB_SHA::12})" \
+              --notes "Experimental dual-boot kits for the M4 Mac mini (j773g) and 13-inch M4 MacBook Air (j713). Read the [installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/GUIDE.md) before installing."
+          fi
+
+          gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          head_sha=$(main_sha)
+          if [[ $head_sha != "$GITHUB_SHA" ]]; then
+            echo 'A newer commit is on main. Keeping this release as a draft.'
+            exit 0
+          fi
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest

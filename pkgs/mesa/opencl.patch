@@ -1,0 +1,51 @@
+From: Dilshad <a-rustacean@outlook.com>
+Subject: [PATCH] mesa: Adapt the Nixpkgs OpenCL patch for Gravity Mesa
+
+Rebase the Nixpkgs Clang library lookup and Rusticl ICD changes for
+Gravity Mesa. K900 <me@0upti.me> added Rusticl support in the upstream
+Nixpkgs package.
+
+Upstream-reference: https://github.com/NixOS/nixpkgs/blob/dd3cfcafd3168dacca0c76edcb40f60247041ade/pkgs/development/libraries/mesa/opencl.patch
+Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
+---
+diff --git a/meson.build b/meson.build
+index 5db1129..e8c656b 100644
+--- a/meson.build
++++ b/meson.build
+@@ -2108,7 +2108,7 @@ endif
+ 
+ dep_clang = null_dep
+ if with_clc
+-  llvm_libdir = dep_llvm.get_variable(cmake : 'LLVM_LIBRARY_DIR', configtool: 'libdir')
++  llvm_libdir = get_option('clang-libdir')
+ 
+   dep_clang = cpp.find_library('clang-cpp', dirs : llvm_libdir, required : false)
+ 
+diff --git a/meson.options b/meson.options
+index 862a9c9..bfa89e8 100644
+--- a/meson.options
++++ b/meson.options
+@@ -932,3 +932,10 @@ option('hk-cpu-sub-timing', type : 'boolean', value : false,
+ 
+ option('hk-gpu-busy-counters', type : 'boolean', value : true,
+        description : 'Build HK firmware-timestamp GPU busy intervals (runtime: HK_GPU_BUSY_FILE)')
++
++option(
++  'clang-libdir',
++  type : 'string',
++  value : '',
++  description : 'Locations to search for clang libraries.'
++)
+diff --git a/src/gallium/targets/rusticl/meson.build b/src/gallium/targets/rusticl/meson.build
+index 2b214ad..7f91939 100644
+--- a/src/gallium/targets/rusticl/meson.build
++++ b/src/gallium/targets/rusticl/meson.build
+@@ -64,7 +64,7 @@ configure_file(
+   configuration : _config,
+   input : 'rusticl.icd.in',
+   output : 'rusticl.icd',
+-  install : true,
++  install : false,
+   install_tag : 'runtime',
+   install_dir : join_paths(get_option('sysconfdir'), 'OpenCL', 'vendors'),
+ )
