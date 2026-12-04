@@ -38,10 +38,26 @@
         let
           cfg = nixosConfigurations.${board}.config;
           inherit (cfg.system.build) installer-kit;
+          boardPackages = cfg.hardware.m1n1x.packages // {
+            inherit installer-kit;
+          };
+
+          # A Cachix pin protects this root and every package output it references.
+          cache-root = pkgs.linkFarm "m1n1x-${board}-cache-root" (
+            lib.concatLists (
+              lib.mapAttrsToList (
+                packageName: package:
+                map (output: {
+                  name = if output == "out" then packageName else "${packageName}-${output}";
+                  path = package.${output};
+                }) package.outputs
+              ) boardPackages
+            )
+          );
         in
         # A package at this level must be a derivation for `nix flake check`.
         installer-kit.overrideAttrs (previous: {
-          passthru = previous.passthru // cfg.hardware.m1n1x.packages // { inherit installer-kit; };
+          passthru = previous.passthru // boardPackages // { inherit cache-root; };
         })
       );
 

@@ -1,4 +1,4 @@
-name: Installer kits
+name: Packages and installer kits
 
 on:
   push:
@@ -39,18 +39,38 @@ jobs:
 
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
-      - name: Build and verify the kit
+      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+        with:
+          name: m1n1x
+          skipPush: true
+
+      - name: Build the board packages and verify the kit
         run: |
-          nix build -L ".#packages.aarch64-linux.$BOARD.installer-kit" -o result-kit
-          test "$(cat result-kit/board)" = "$BOARD"
-          (cd result-kit && sha256sum --check --quiet SHA256SUMS)
+          nix build -L ".#packages.aarch64-linux.$BOARD.cache-root" -o result-cache
+          test "$(cat result-cache/installer-kit/board)" = "$BOARD"
+          (cd result-cache/installer-kit && sha256sum --check --quiet SHA256SUMS)
+
+      - name: Push the package outputs to Cachix
+        if: github.repository == 'a-rustacean/m1n1x'
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          if [[ -z "$CACHIX_AUTH_TOKEN" ]]; then
+            echo '::warning::Add the CACHIX_AUTH_TOKEN repository secret to publish packages.'
+            exit 0
+          fi
+
+          cachix push m1n1x ./result-cache
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            cachix pin m1n1x "main-$BOARD" ./result-cache --keep-revisions 10
+          fi
 
       - name: Archive the kit
         run: |
           mkdir -p dist
           archive="m1n1x-$BOARD.tar.gz"
           # The OS image inside the kit is already compressed.
-          tar -C result-kit -cf - . | gzip -n -1 > "dist/$archive"
+          tar -C result-cache/installer-kit -cf - . | gzip -n -1 > "dist/$archive"
           cd dist
           sha256sum "$archive" > "$archive.sha256"
 

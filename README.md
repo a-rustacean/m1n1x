@@ -30,6 +30,13 @@ The modules target `nixos-26.11` and `nixos-unstable`. Choose your own Nixpkgs i
   inputs.m1n1x.url = "github:a-rustacean/m1n1x";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
+  nixConfig = {
+    extra-substituters = [ "https://m1n1x.cachix.org" ];
+    extra-trusted-public-keys = [
+      "m1n1x.cachix.org-1:xuz7OQvfC7f1THpVhkLYe1+8Hm7g698r7bOFrPvrWbk="
+    ];
+  };
+
   outputs = { self, nixpkgs, m1n1x, ... }: {
     nixosConfigurations.my-mac = nixpkgs.lib.nixosSystem {
       modules = [
@@ -44,6 +51,8 @@ The modules target `nixos-26.11` and `nixos-unstable`. Choose your own Nixpkgs i
   };
 }
 ```
+
+The optional `nixConfig` block lets Nix download matching packages from the public cache. Accept the flake settings when prompted. For system-wide use on NixOS, add the same two settings under `nix.settings` in your host configuration.
 
 To build m1n1x's bundled kits and packages with your Nixpkgs input too, add `inputs.m1n1x.inputs.nixpkgs.follows = "nixpkgs";`.
 
@@ -65,7 +74,9 @@ nix build .#packages.aarch64-linux.installer-kit -o result-kit
 
 You can also build your host kit directly at `nixosConfigurations.my-mac.config.system.build.installer-kit`. [Run a locally built kit](docs/GUIDE.md#run-a-locally-built-kit)
 
-Each board's package namespace also exposes `kernel`, `mesa`, `stage1`, and `stage2`. CI builds both kits on branch pushes and publishes them together from `main`. Run `nix flake check --all-systems --no-build` to evaluate the flake or `nix flake check` on ARM Linux to run its build checks. [Source pins](docs/SOURCES.md) · [Patch notes](docs/PATCHES.md)
+Each board's package namespace also exposes `kernel`, `mesa`, `stage1`, and `stage2`. CI builds both boards' packages on branch pushes and publishes them to Cachix. The last 10 successful `main` builds per board are pinned. Older outputs become eligible for cache collection. CI also publishes both kits together as a GitHub release from `main`. [Cachix retention](https://docs.cachix.org/pins)
+
+Run `nix flake check --all-systems --no-build` to evaluate the flake or `nix flake check` on ARM Linux to run its build checks. [Source pins](docs/SOURCES.md) · [Patch notes](docs/PATCHES.md)
 
 ## Credits
 
