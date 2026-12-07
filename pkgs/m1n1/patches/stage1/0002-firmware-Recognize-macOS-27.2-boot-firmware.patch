@@ -7,8 +7,6 @@ The 27.2 stub's iBoot reports mBoot-20457.41.3. Without an entry m1n1
 reports the firmware as unknown to the kernel.
 
 Assisted-by: Claude:claude-opus-5-5
-Rebased-by: Dilshad <a-rustacean@outlook.com>
-Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
 Signed-off-by: Youwes09 <yuvi.shen@outlook.com>
 ---
  src/firmware.c | 1 +

@@ -70,10 +70,9 @@ for supply in /sys/class/power_supply/*; do
   echo
 done
 
-section 'off-profile drivers (must not be loaded)'
-for module in snd_soc_tas2764 snd_soc_tas2770 snd_soc_apple_mca snd_soc_macaudio snd_soc_cs42l84; do
-  if grep -q "^$module " /proc/modules; then echo "LOADED: $module"; else echo "not loaded: $module"; fi
-done
+section 'audio and speaker protection'
+if [[ -r /proc/asound/cards ]]; then cat /proc/asound/cards; fi
+systemctl status --no-pager beatdropd-setup.service beatdropd.service || true
 
 section 'boot.bin'
 if mountpoint -q "$efi"; then

@@ -8,7 +8,7 @@ address-matched firmware file when the device tree provides no blob.
 Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
 ---
 diff --git a/drivers/bluetooth/hci_bcm4377.c b/drivers/bluetooth/hci_bcm4377.c
-index 1d100b2..f9685e1 100644
+index 58613bf..ddebbb0 100644
 --- a/drivers/bluetooth/hci_bcm4377.c
 +++ b/drivers/bluetooth/hci_bcm4377.c
 @@ -2262,6 +2262,45 @@ static int bcm4377_probe_dmi(struct bcm4377_data *bcm4377)

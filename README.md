@@ -7,7 +7,7 @@ Run NixOS directly on an Apple Silicon Mac alongside macOS. m1n1x provides board
 | M4 Mac mini (2024, `Mac16,10`) | `j773g` | `nixosModules.j773g` | `j773g.installer-kit` |
 | 13-inch M4 MacBook Air (2025, `Mac16,12`) | `j713` | `nixosModules.j713` | `j713.installer-kit` |
 
-The M4 Mac mini has booted to a NixOS console. The kernel includes support for internal storage, USB host, Wi-Fi, Bluetooth, the M4 GPU, mini Ethernet and HDMI, and the Air's internal display. Peripheral behavior still needs testing on hardware. Internal speakers, suspend, USB4 and USB-C display output are outside the shipped profile. [Hardware checks and Air storage caveat](docs/GUIDE.md#first-boot)
+The M4 Mac mini has booted to a NixOS console. The kernel includes support for internal storage, USB host, Wi-Fi, Bluetooth, the M4 GPU, mini Ethernet and HDMI, and the Air's internal display. Both boards enable audio with PipeWire and Gravity's `beatdropd` speaker protection by default. Audio and other peripherals still need testing on hardware. Suspend, USB4 and USB-C display output are outside the shipped profile. [Hardware checks and Air storage caveat](docs/GUIDE.md#first-boot)
 
 ## Install from macOS
 
@@ -56,7 +56,7 @@ The optional `nixConfig` block lets Nix download matching packages from the publ
 
 To build m1n1x's bundled kits and packages with your Nixpkgs input too, add `inputs.m1n1x.inputs.nixpkgs.follows = "nixpkgs";`.
 
-The module sets up the kernel, boot updater, device tree and firmware. Enable graphics, Bluetooth and a network manager in your host as needed. Set `hardware.m1n1x.wifiRegion` to your two-letter country code.
+The module sets up the kernel, boot updater, device tree, firmware and audio. Set `hardware.m1n1x.audio.enable = false` to disable the managed PipeWire and speaker protection services. Enable graphics, Bluetooth and a network manager in your host as needed. Set `hardware.m1n1x.wifiRegion` to your two-letter country code.
 
 With `hardware.m1n1x.image.enable = true`, the host gets an ext4 root image and `config.system.build.installer-kit`. The flake-level package alias above is optional. If you install from the kit, keep its root UUID when rebuilding. To use an existing root filesystem, leave image generation disabled and declare that filesystem in your host. Set `hardware.m1n1x.enable = false` on hosts that share the module list but use a different platform. [Additional boards](docs/SOURCES.md#additional-boards)
 
@@ -74,7 +74,7 @@ nix build .#packages.aarch64-linux.installer-kit -o result-kit
 
 You can also build your host kit directly at `nixosConfigurations.my-mac.config.system.build.installer-kit`. [Run a locally built kit](docs/GUIDE.md#run-a-locally-built-kit)
 
-Each board's package namespace also exposes `kernel`, `mesa`, `stage1`, and `stage2`. CI builds both boards' packages on branch pushes and publishes them to Cachix. The last 10 successful `main` builds per board are pinned. Older outputs become eligible for cache collection. CI also publishes both kits together as a GitHub release from `main`. [Cachix retention](https://docs.cachix.org/pins)
+Each board's package namespace also exposes `kernel`, `mesa`, `stage1`, `stage2`, and `beatdropd`. CI builds both boards' packages on branch pushes and publishes them to Cachix. The last 10 successful `main` builds per board are pinned. Older outputs become eligible for cache collection. CI also publishes both kits together as a GitHub release from `main`. [Cachix retention](https://docs.cachix.org/pins)
 
 Run `nix flake check --all-systems --no-build` to evaluate the flake or `nix flake check` on ARM Linux to run its build checks. [Source pins](docs/SOURCES.md) · [Patch notes](docs/PATCHES.md)
 

@@ -3,7 +3,7 @@ Date: Sat, 21 Nov 2026 12:00:00 +0000
 Subject: [PATCH] platform Retain m1n1x correctness and CPU thermal fixes
 
 Carry the downstream fixes and policy onto
-GravityLinux/linux 4111800fbd713fab57ab2b6328aca320ca7881e9.
+GravityLinux/linux a00279d75c4448318965d13a3e123a81f4651698.
 Hardware drivers and board enablement are supplied by Gravity, not
 re-exported here. The README credits link to the original patch history
 and sign-offs; this rebased integration has no new DCO
@@ -1561,7 +1561,7 @@ index 81b6f1a..1594b17 100644
  };
  MODULE_DEVICE_TABLE(of, m1_pmu_of_device_ids);
 diff --git a/drivers/pmdomain/apple/pmp-report.c b/drivers/pmdomain/apple/pmp-report.c
-index 4e6ffd3..fe051f2 100644
+index ecd594a..61eb8bc 100644
 --- a/drivers/pmdomain/apple/pmp-report.c
 +++ b/drivers/pmdomain/apple/pmp-report.c
 @@ -16,6 +16,7 @@

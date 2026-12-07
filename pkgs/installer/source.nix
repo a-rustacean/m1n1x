@@ -8,9 +8,9 @@ applyPatches {
   src = fetchFromGitHub {
     owner = "GravityLinux";
     repo = "installer";
-    # Latest air-j713 branch: both boards and their radio firmware profiles.
-    rev = "f54140ea4957363c6fcdd8f1699b2e38730603ab";
-    hash = "sha256-F4fRn+WtFQ+R1rWxMNrUkg+Ej63LZdnfXmcSrdli+6k=";
+    # Python air-j713 branch with radio firmware profiles for both boards.
+    rev = "0229f1285e4a925a9d6ed12a9e087c125ec57b1d";
+    hash = "sha256-pWt7bFp3ryukFrgiFzCUHAlRqD7AJSbaNSlaAtyJcfo=";
   };
   patches = lib.filesystem.listFilesRecursive ./patches;
 }

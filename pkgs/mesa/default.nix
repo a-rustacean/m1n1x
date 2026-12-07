@@ -8,7 +8,7 @@
 }:
 
 let
-  rev = "e12bd5c6c3b6627b4f6d72cbb0f89e6466f9acf2";
+  rev = "76601676d119a064a12a38054b7068ea5e544703";
 
   # The Rust crates meson would download, from this tree's own wraps.
   # Regenerate with update-wraps.py when moving rev.
@@ -67,13 +67,13 @@ in
   ];
 }).overrideAttrs
   (old: {
-    version = "26.3.1-unstable-2026-11-29";
+    version = "26.3.1-unstable-2026-12-07";
 
     src = fetchFromGitHub {
       owner = "GravityLinux";
       repo = "mesa";
       inherit rev;
-      hash = "sha256-eqbqigh7MVJpiDLEgQzjdRk7IStKMKW986zr3ftrBb4=";
+      hash = "sha256-XcrOGapDxsY2dK36WcddoQGVV+3RBfpUsbcopDDVT7c=";
     };
 
     # nixpkgs' opencl.patch, rebased: find clang's libraries where nixpkgs

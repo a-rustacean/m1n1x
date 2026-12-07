@@ -36,6 +36,7 @@ in
     ./boot.nix
     ./firmware.nix
     ./graphics.nix
+    ./audio.nix
     ./power.nix
     ./image.nix
   ];
@@ -101,6 +102,9 @@ in
         buildPkgs.callPackage ../pkgs/m1n1 { stage = 2; }
       );
       mesa = packageOption "Mesa with Apple Silicon GPU support." (pkgs.callPackage ../pkgs/mesa { });
+      beatdropd = packageOption "Gravity's Apple Silicon speaker protection and audio bridge." (
+        pkgs.callPackage ../pkgs/beatdropd { }
+      );
     };
   };
 

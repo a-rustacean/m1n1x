@@ -20,10 +20,10 @@ Signed-off-by: Youwes09 <yuvi.shen@outlook.com>
  2 files changed, 22 insertions(+), 4 deletions(-)
 
 diff --git a/gravity_firmware/wifi.py b/gravity_firmware/wifi.py
-index cd566e1..4a52ab7 100644
+index d4a0db0..6bcd0a8 100644
 --- a/gravity_firmware/wifi.py
 +++ b/gravity_firmware/wifi.py
-@@ -82,10 +82,14 @@ class WiFiFWCollection(object):
+@@ -104,10 +104,14 @@ class WiFiFWCollection(object):
                  if not name.endswith(".txt"):
                      name = "P-" + name
                  idpath, ext = os.path.join(subpath, name).rsplit(".", 1)
@@ -41,7 +41,7 @@ index cd566e1..4a52ab7 100644
                      k, v = i.split("-", 1)
                      if k == "P" and "-" in v:
                          plat, ant = v.split("-", 1)
-@@ -97,7 +101,10 @@ class WiFiFWCollection(object):
+@@ -119,7 +123,10 @@ class WiFiFWCollection(object):
                  for dim in self.DIMS:
                      if dim in props:
                          ident.append(props.pop(dim))
@@ -54,10 +54,10 @@ index cd566e1..4a52ab7 100644
                  node = self.root
                  for k in ident:
 diff --git a/tests/test_m4_firmware.py b/tests/test_m4_firmware.py
-index cc0c351..38955f5 100644
+index b3e066a..3e32fdd 100644
 --- a/tests/test_m4_firmware.py
 +++ b/tests/test_m4_firmware.py
-@@ -140,6 +140,17 @@ class M4FirmwareTest(unittest.TestCase):
+@@ -199,6 +199,17 @@ class M4FirmwareTest(unittest.TestCase):
          files = dict(WiFiFWCollection(str(self.wifi)).files())
          self.assertTrue(M4_WIFI_OUTPUTS.isdisjoint(files))
  

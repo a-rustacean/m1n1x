@@ -3,7 +3,7 @@ Date: Sat, 21 Nov 2026 12:00:00 +0000
 Subject: [PATCH] arm64 dts Retain m1n1x direct m1n1 board policy
 
 Carry the downstream fixes and policy onto
-GravityLinux/linux 4111800fbd713fab57ab2b6328aca320ca7881e9.
+GravityLinux/linux a00279d75c4448318965d13a3e123a81f4651698.
 Hardware drivers and board enablement are supplied by Gravity, not
 re-exported here. The README credits link to the original patch history
 and sign-offs; this rebased integration has no new DCO
@@ -12,7 +12,7 @@ sign-off and is not an upstream submission. See docs/SOURCES.md.
 Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
 ---
 diff --git a/arch/arm64/boot/dts/apple/t8132-j713.dts b/arch/arm64/boot/dts/apple/t8132-j713.dts
-index 253c72d..a2e6fe5 100644
+index a932c46..4506674 100644
 --- a/arch/arm64/boot/dts/apple/t8132-j713.dts
 +++ b/arch/arm64/boot/dts/apple/t8132-j713.dts
 @@ -16,6 +16,7 @@
@@ -23,7 +23,7 @@ index 253c72d..a2e6fe5 100644
  
  	sound {
  		compatible = "apple,j713-macaudio", "apple,macaudio";
-@@ -54,6 +55,111 @@ codec {
+@@ -54,6 +55,111 @@ cpu {
  			};
  		};
  	};
@@ -135,7 +135,7 @@ index 253c72d..a2e6fe5 100644
  };
  
  &dcp {
-@@ -197,6 +303,27 @@ multi-touch {
+@@ -193,6 +299,27 @@ multi-touch {
  #include "t8132-air-dp-altmode.dtsi"
  
  &smc_hwmon {
@@ -163,7 +163,7 @@ index 253c72d..a2e6fe5 100644
  	/* Slow SMC temperature estimates; physical sensor locations are unknown. */
  	temperature-TVS0 {
  		label = "Chassis Estimate TVS0";
-@@ -323,3 +450,69 @@ &ps_disp_fe {
+@@ -319,3 +446,67 @@ &ps_disp_fe {
  &ps_disp_sys {
  	/delete-property/ apple,always-on;
  };
@@ -173,7 +173,7 @@ index 253c72d..a2e6fe5 100644
 +&{/led-controller/led-0} { default-state = "off"; };
 +&smc_gpio { apple,output-templates = <0x1c 0x10000>; };
 +
-+/* Unqualified camera, audio and external displays remain off. */
++/* Unqualified camera and external displays remain off. */
 +&isp { status = "disabled"; };
 +&isp_dart0 { status = "disabled"; };
 +&isp_dart1 { status = "disabled"; };
@@ -195,8 +195,6 @@ index 253c72d..a2e6fe5 100644
 +&ps_isp_clr { status = "disabled"; };
 +&ps_isp_cvd { status = "disabled"; };
 +&ps_isp_cvm { status = "disabled"; };
-+&{/sound} { status = "disabled"; };
-+&aop { status = "disabled"; };
 +
 +#include "t8132-m1n1x.dtsi"
 +
@@ -234,17 +232,16 @@ index 253c72d..a2e6fe5 100644
 +	opp20 { opp-microwatt = <5940083>; };
 +};
 diff --git a/arch/arm64/boot/dts/apple/t8132-j773g.dts b/arch/arm64/boot/dts/apple/t8132-j773g.dts
-index c24c29c..ad8415b 100644
+index d917d93..2b4b6a4 100644
 --- a/arch/arm64/boot/dts/apple/t8132-j773g.dts
 +++ b/arch/arm64/boot/dts/apple/t8132-j773g.dts
-@@ -495,3 +495,12 @@ &ps_disp_fe {
+@@ -510,3 +510,11 @@ &ps_disp_fe {
  &ps_disp_sys {
  	/delete-property/ apple,always-on;
  };
 +
 +/* A fixed hub is not a role-switched Type-C connection. */
 +&dwc3_2 { /delete-property/ usb-role-switch; };
-+&{/sound} { status = "disabled"; };
 +&{/soc/display-port-1} { status = "disabled"; };
 +&{/soc/display-port-3} { status = "disabled"; };
 +&{/soc/cio@419ac0000} { status = "disabled"; };
@@ -252,10 +249,10 @@ index c24c29c..ad8415b 100644
 +#include "t8132-m1n1x.dtsi"
 diff --git a/arch/arm64/boot/dts/apple/t8132-m1n1x.dtsi b/arch/arm64/boot/dts/apple/t8132-m1n1x.dtsi
 new file mode 100644
-index 0000000..679d55d
+index 0000000..1f057ce
 --- /dev/null
 +++ b/arch/arm64/boot/dts/apple/t8132-m1n1x.dtsi
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,33 @@
 +// SPDX-License-Identifier: GPL-2.0+ OR MIT
 +/* m1n1x's direct-m1n1 boot policy, shared by J713 and J773G only. */
 +/ {
@@ -285,15 +282,12 @@ index 0000000..679d55d
 +&ps_disp_cpu { status = "disabled"; };
 +&ps_disp_fe { apple,always-on; };
 +&ps_disp_sys { apple,always-on; };
-+&admac { status = "disabled"; };
-+&mca { status = "disabled"; };
-+&dpaudio0 { status = "disabled"; };
 +&dpaudio1 { status = "disabled"; };
 +&dpaudio2 { status = "disabled"; };
 +&{/soc/cio@401ac0000} { status = "disabled"; };
 +&{/soc/cio@409ac0000} { status = "disabled"; };
 diff --git a/arch/arm64/boot/dts/apple/t8132.dtsi b/arch/arm64/boot/dts/apple/t8132.dtsi
-index 8bd267d..0fbcecb 100644
+index 6d4dfa8..31ef607 100644
 --- a/arch/arm64/boot/dts/apple/t8132.dtsi
 +++ b/arch/arm64/boot/dts/apple/t8132.dtsi
 @@ -15,6 +15,9 @@

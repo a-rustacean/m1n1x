@@ -11,8 +11,6 @@ fails the whole boot and leaves m1n1 in the proxy.
 The handoff enables the GPU node last, so on failure it is still
 disabled. Log the failure and boot without the GPU instead.
 
-Rebased-by: Dilshad <a-rustacean@outlook.com>
-Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
 Signed-off-by: Youwes09 <yuvi.shen@outlook.com>
 ---
  src/kboot_gpu.c | 8 ++++++--

@@ -31,7 +31,7 @@ let
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "m1n1x-installer";
-  version = "0-unstable-2026-11-21";
+  version = "0-unstable-2026-12-06";
 
   src = callPackage ./source.nix { };
 

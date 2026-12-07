@@ -1,0 +1,32 @@
+From: Dilshad <a-rustacean@outlook.com>
+Subject: [PATCH] stub: Save local Apple speaker tuning for M4 audio
+
+Save the selected Mac's DSP data in the machine's existing firmware archive
+so beatdropd can compile its speaker protection configuration offline.
+Store hardlinked files as regular members for the Linux extractor.
+
+Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
+---
+diff --git a/src/stub.py b/src/stub.py
+index 35efdfd..11066b6 100644
+--- a/src/stub.py
++++ b/src/stub.py
+@@ -567,6 +567,18 @@ class StubInstaller(PackageInstaller):
+                         archive.add(recovery / "usr/sbin/appleh13camerad",
+                                     arcname="appleh13camerad")
+                         archive.add(FACTORY_DIR, arcname=os.path.basename(FACTORY_DIR))
++                    acoustic_id = {"j773g": 36, "j713": 37}.get(machine)
++                    if acoustic_id is not None:
++                        aid = f"AID{acoustic_id}"
++                        dsp = f"/System/Library/Audio/Tunings/{aid}/DSP"
++                        if (
++                            os.path.isfile(f"{dsp}/Graphs/builtin_speaker_out.dspg")
++                            and os.path.isfile(f"{dsp}/Strips/builtin_speaker_out_general.austrip")
++                        ):
++                            logging.info("Collecting local speaker tuning for %s", aid)
++                            # The Linux extractor reads regular files only.
++                            archive.dereference = True
++                            archive.add(dsp, arcname=f"audio/{aid}/DSP")
+             self.copy_idata.append(("all_firmware.tar.gz", "all_firmware.tar.gz"))
+ 
+     def collect_installer_data(self, path, merge_stub_info=False):

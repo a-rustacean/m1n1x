@@ -17,8 +17,6 @@ Based on work from Omarchy-M4-Native
 (https://github.com/Kb2uka/Omarchy-M4-Native, issue #82), released under
 the MIT license.
 
-Rebased-by: Dilshad <a-rustacean@outlook.com>
-Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
 Signed-off-by: Youwes09 <yuvi.shen@outlook.com>
 ---
  src/nvme.c | 24 ++++++++++++++++++------

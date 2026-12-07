@@ -8,8 +8,6 @@ the MTP can no longer reach its firmware: RTKit times out waiting for
 the endpoint map. Pass the ADT's segment ranges through the mtp alias
 as reserved memory with IOMMU addresses, as is done for the ISP.
 
-Rebased-by: Dilshad <a-rustacean@outlook.com>
-Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
 Signed-off-by: Youwes09 <yuvi.shen@outlook.com>
 ---
  src/kboot.c | 6 ++++++

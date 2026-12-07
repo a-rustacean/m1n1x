@@ -3,7 +3,7 @@ Date: Sat, 21 Nov 2026 12:00:00 +0000
 Subject: [PATCH] drm/apple: Retain display cadence and vblank handling
 
 Carry the downstream fixes and policy onto
-GravityLinux/linux 4111800fbd713fab57ab2b6328aca320ca7881e9.
+GravityLinux/linux a00279d75c4448318965d13a3e123a81f4651698.
 Hardware drivers and board enablement are supplied by Gravity, not
 re-exported here. The README credits link to the original patch history
 and sign-offs; this rebased integration has no new DCO
@@ -24,7 +24,7 @@ index c116f3b..1d30e15 100644
  
  appledrm-$(CONFIG_TRACING) += trace.o
 diff --git a/drivers/gpu/drm/apple/apple_drv.c b/drivers/gpu/drm/apple/apple_drv.c
-index b032f4e..173206e 100644
+index 25b4013..630771b 100644
 --- a/drivers/gpu/drm/apple/apple_drv.c
 +++ b/drivers/gpu/drm/apple/apple_drv.c
 @@ -307,6 +307,9 @@ static void apple_crtc_atomic_enable(struct drm_crtc *crtc,
@@ -88,7 +88,7 @@ index b032f4e..173206e 100644
  	ret = drm_crtc_init_with_planes(drm, &crtc->base, primary_plane,
  					NULL,
  					&apple_crtc_funcs, NULL);
-@@ -763,6 +778,10 @@ static int apple_drm_init(struct device *dev)
+@@ -770,6 +785,10 @@ static int apple_drm_init(struct device *dev)
  	if (ret)
  		goto err_unbind;
  
@@ -122,7 +122,7 @@ index c9bd567..0ca0f40 100644
  	 * on the next successfully completed swap.
  	 */
 diff --git a/drivers/gpu/drm/apple/dcp.c b/drivers/gpu/drm/apple/dcp.c
-index 0e12c3f..7112d6f 100644
+index 4511e9b..e300c8a 100644
 --- a/drivers/gpu/drm/apple/dcp.c
 +++ b/drivers/gpu/drm/apple/dcp.c
 @@ -92,104 +92,50 @@ static bool unstable_edid = true;
@@ -276,7 +276,7 @@ index 0e12c3f..7112d6f 100644
  static void dcp_recv_msg(void *cookie, u8 endpoint, u64 message)
  {
  	struct apple_dcp *dcp = cookie;
-@@ -2572,7 +2504,6 @@ static int dcp_comp_bind(struct device *dev, struct device *main, void *data)
+@@ -2612,7 +2544,6 @@ static int dcp_comp_bind(struct device *dev, struct device *main, void *data)
  	// TDOD: mem_desc IDs start at 1, for simplicity just skip '0' entry
  	set_bit(0, dcp->memdesc_map);
  
@@ -284,7 +284,7 @@ index 0e12c3f..7112d6f 100644
  	dcp->swapped_out_fbs =
  		(struct list_head)LIST_HEAD_INIT(dcp->swapped_out_fbs);
  
-@@ -2752,7 +2683,6 @@ static void dcp_comp_unbind(struct device *dev, struct device *main, void *data)
+@@ -2796,7 +2727,6 @@ static void dcp_comp_unbind(struct device *dev, struct device *main, void *data)
  		cancel_work_sync(&dcp->bl_register_wq);
  		cancel_work_sync(&dcp->bl_update_wq);
  	}

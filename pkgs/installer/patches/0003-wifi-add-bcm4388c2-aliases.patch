@@ -7,9 +7,10 @@ those aliases for each existing board profile while retaining C0 names.
 Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
 ---
 diff --git a/gravity_firmware/wifi.py b/gravity_firmware/wifi.py
+index 6bcd0a8..27a476b 100644
 --- a/gravity_firmware/wifi.py
 +++ b/gravity_firmware/wifi.py
-@@ -44,6 +44,12 @@
+@@ -44,6 +44,12 @@ MACHINE_ALIASES = {
      },
  }
  
@@ -23,9 +24,10 @@ diff --git a/gravity_firmware/wifi.py b/gravity_firmware/wifi.py
      def __init__(self, this=None, leaves=None):
          if leaves is None:
 diff --git a/tests/test_m4_firmware.py b/tests/test_m4_firmware.py
+index 3e32fdd..e648089 100644
 --- a/tests/test_m4_firmware.py
 +++ b/tests/test_m4_firmware.py
-@@ -27,6 +27,7 @@
+@@ -27,6 +27,7 @@ M4_WIFI_OUTPUTS = {
      "brcm/brcmfmac4388c0-pcie.txcap_blob",
      "brcm/brcmfmac4388c0-pcie.sig",
  }
@@ -33,7 +35,7 @@ diff --git a/tests/test_m4_firmware.py b/tests/test_m4_firmware.py
  
  M4_BT_SOURCES = {
      "BCM4388C2_23.5.224.1474_PCIE_macOS_Willamette_"
-@@ -69,6 +70,7 @@
+@@ -71,6 +72,7 @@ J713_WIFI_OUTPUTS = {
      *(f"brcm/brcmfmac4388c0-pcie.apple,garden-WLMT-{vendor}-4.9-{sku}.txt"
        for sku in J713_SKUS for vendor in "au"),
  }
@@ -41,50 +43,3 @@ diff --git a/tests/test_m4_firmware.py b/tests/test_m4_firmware.py
  
  J713_BT_SOURCES = {
      "BCM4388C2_23.5.224.1476_PCIE_macOS_Willamette_"
-@@ -94,6 +96,7 @@
-     data = Path(path).read_bytes()
-     offset = 0
-     files = {}
-+    hardlinks = {}
- 
-     while True:
-         offset = (offset + 3) & ~3
-@@ -103,7 +106,7 @@
-             int(data[offset + 6 + i * 8:offset + 14 + i * 8], 16)
-             for i in range(13)
-         ]
--        mode, size, namesize = fields[1], fields[6], fields[11]
-+        inode, mode, _, _, nlink, _, size, _, _, _, _, namesize, _ = fields
-         offset += 110
-         name = data[offset:offset + namesize - 1].decode("ascii")
-         offset += namesize
-@@ -112,9 +115,11 @@
-         offset += size
- 
-         if name == "TRAILER!!!":
--            return files
-+            return {name: hardlinks.get(inode, body) for name, (inode, body) in files.items()}
-         if mode & 0o170000 == 0o100000:
--            files[name] = body
-+            files[name] = (inode, body)
-+            if nlink > 1 and body:
-+                hardlinks[inode] = body
- 
- 
- class M4FirmwareTest(unittest.TestCase):
-@@ -173,9 +178,13 @@
-         self.assertEqual(expected, set(cpio_files))
- 
-         manifest = cpio_files["vendorfw/.vendorfw.manifest"].decode("ascii")
--        for name, fwfile in selected.items():
-+        first_by_hash = {}
-+        for name, fwfile in sorted(selected.items()):
-             self.assertEqual(fwfile.data, cpio_files[f"vendorfw/{name}"])
--            self.assertIn(f"FILE {name} SHA256 {fwfile.sha}", manifest)
-+            first = first_by_hash.setdefault(fwfile.sha, name)
-+            expected_line = (f"FILE {name} SHA256 {fwfile.sha}" if name == first
-+                             else f"LINK {name} {first}")
-+            self.assertIn(expected_line, manifest.splitlines())
- 
-         with tarfile.open(out / "firmware.tar") as archive:
-             self.assertEqual(set(selected), set(archive.getnames()))

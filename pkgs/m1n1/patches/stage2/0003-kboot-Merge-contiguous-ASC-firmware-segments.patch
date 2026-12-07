@@ -7,8 +7,6 @@ Rounding each segment up to 16k made the MTP's __TEXT overlap its
 __DATA, which Linux reports as overlapping reserved memory. Reserve
 segments contiguous in both physical and IOVA space as one region.
 
-Rebased-by: Dilshad <a-rustacean@outlook.com>
-Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
 Signed-off-by: Youwes09 <yuvi.shen@outlook.com>
 ---
  src/kboot.c | 17 +++++++++++++----

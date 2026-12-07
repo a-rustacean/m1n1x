@@ -18,12 +18,12 @@
   # Must match CONFIG_LOCALVERSION.
   modDirVersion = "7.3.0-m1n1x";
 
-  # Gravity integration/apple-silicon-7.3-20261204-531 snapshot.
+  # Source for Gravity's stable 7.3.0-538.gravity package.
   src = fetchFromGitHub {
     owner = "GravityLinux";
     repo = "linux";
-    rev = "4111800fbd713fab57ab2b6328aca320ca7881e9";
-    hash = "sha256-G3U3mF6r8A7MfPrQZk/BUuasG+Vg9fpLpycjv53MZCw=";
+    rev = "a00279d75c4448318965d13a3e123a81f4651698";
+    hash = "sha256-6FOEWUN37D0J80Y8w6jCho3oYpQKyrhJ/+Gu/BhJpXQ=";
   };
 
   # Shared T8132 support and board-local J713/J773G enablement.

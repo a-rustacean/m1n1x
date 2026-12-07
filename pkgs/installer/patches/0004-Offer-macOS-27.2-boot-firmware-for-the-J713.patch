@@ -23,7 +23,7 @@ Signed-off-by: Youwes09 <yuvi.shen@outlook.com>
  3 files changed, 13 insertions(+), 4 deletions(-)
 
 diff --git a/src/main.py b/src/main.py
-index 52c2d3e..f377f51 100644
+index c3e6e67..9b5ce61 100644
 --- a/src/main.py
 +++ b/src/main.py
 @@ -47,6 +47,9 @@ IPSW_VERSIONS = [
@@ -54,10 +54,10 @@ index fe8062d..c654e13 100644
  
  
 diff --git a/src/stub.py b/src/stub.py
-index a0d554a..6c3c687 100644
+index e22bd94..35efdfd 100644
 --- a/src/stub.py
 +++ b/src/stub.py
-@@ -300,10 +300,10 @@ class StubInstaller(PackageInstaller):
+@@ -295,10 +295,10 @@ class StubInstaller(PackageInstaller):
          bless2 = self.bootcaches["bless2"]
          if "RestoreBundlePath" in bless2:
              return bless2["RestoreBundlePath"]

@@ -34,6 +34,14 @@ rfkill
 # GPU
 gravity
 
+# Audio
+apple_admac
+apple_sio
+snd_soc_aop
+snd_soc_apple_speaker_safety
+snd_soc_macaudio
+snd_usb_audio
+
 # USB-C and USB devices
 dwc3
 dwc3_apple
