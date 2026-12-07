@@ -7,8 +7,20 @@
 let
   cfg = config.hardware.m1n1x;
   pipewire = config.services.pipewire;
+  bluetooth = config.hardware.bluetooth;
+  bluez = pkgs.bluez;
+  bluezWithA2dpFix = bluez.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+
+      a2dpPatch=${../pkgs/bluez/0001-a2dp-fix-loading-of-remote-sep-from-cache.patch}
+      if ! patch -p1 --reverse --force --dry-run < "$a2dpPatch" >/dev/null 2>&1; then
+        patch -p1 --forward < "$a2dpPatch"
+      fi
+    '';
+  });
   beatdropd = cfg.packages.beatdropd;
   daemon = lib.getExe beatdropd;
+  extractor = lib.getExe' beatdropd "gravity-beatdrop-extract";
   tuningDirectory = "/var/lib/beatdropd-config";
   firmwareArchive = lib.escapeShellArg "${cfg.efiMountPoint}/gravity/all_firmware.tar.gz";
   acousticId = "/proc/device-tree/chosen/apple,acoustic-id";
@@ -49,6 +61,11 @@ in
   };
 
   config = lib.mkIf (cfg.enable && cfg.audio.enable) {
+    # BlueZ 5.88 includes the upstream A2DP endpoint-cache fix.
+    hardware.bluetooth.package = lib.mkIf (
+      bluetooth.enable && lib.versions.majorMinor (lib.getVersion bluez) == "5.87"
+    ) (lib.mkDefault bluezWithA2dpFix);
+
     security.rtkit.enable = lib.mkDefault true;
     services.pipewire = {
       enable = lib.mkDefault true;
@@ -81,11 +98,16 @@ in
         StartLimitIntervalSec = 0;
       };
       script = ''
-        if ! ${daemon} --config-dir ${tuningDirectory} --verify; then
-          ${lib.getExe' beatdropd "gravity-beatdrop-extract"} \
-            --output-dir ${tuningDirectory} --all-firmware ${firmwareArchive} --fetch-apple
+        verify_tuning() {
           ${daemon} --config-dir ${tuningDirectory} --verify
+        }
+        if verify_tuning; then exit 0; fi
+        if [ -f ${firmwareArchive} ] && ${extractor} --output-dir ${tuningDirectory} \
+          --all-firmware ${firmwareArchive} && verify_tuning; then
+          exit 0
         fi
+        ${extractor} --output-dir ${tuningDirectory} --fetch-apple
+        verify_tuning
       '';
       serviceConfig = {
         Type = "oneshot";

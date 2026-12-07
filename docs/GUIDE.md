@@ -46,7 +46,7 @@ ls /dev/dri
 
 Check root filesystem growth, display, USB input, cold boot and shutdown first. Then test GPU rendering, Wi-Fi, Bluetooth and any Ethernet or USB-C ports you use. Earlier 13-inch M4 Air builds reported NVMe controller crashes during sustained writes of several gigabytes. Test that workload before relying on the Air for important data. Suspend, USB4 and USB-C display output are outside the shipped profile.
 
-The installer saves the Mac's speaker tuning from macOS in its local firmware archive. If you installed with an older kit and the archive lacks tuning, the setup service fetches it from Apple and retries when the connection is unavailable. The internal speakers stay muted until `beatdropd` loads valid tuning for the Mac. Check tuning and speaker protection with `systemctl status beatdropd-setup beatdropd`, then check the PipeWire sink with `wpctl status` as your logged-in user.
+The installer saves the Mac's speaker tuning from macOS in its local firmware archive. The setup service tries Apple's download if the archive is missing or its tuning fails verification. It retries when the connection is unavailable. PipeWire can list **Built-in Speakers** while `beatdropd` is still waiting for verified tuning and the speakers are muted. Check tuning and speaker protection with `systemctl status beatdropd-setup beatdropd`.
 
 To load tuning offline on an existing install, copy `/System/Library/Audio/Tunings/AID36` from macOS for the M4 mini or `AID37` for the M4 Air. In NixOS, pass the directory containing the copied `AID` folder to the extractor.
 

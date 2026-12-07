@@ -2,6 +2,8 @@
 
 Patch numbers below match the filenames in each series. Patch headers record authors, rebases, assistance and original sign-offs. [Source pins](SOURCES.md)
 
+When updating a pin, apply the local patches in order, drop patches carried upstream and rebuild both kits. Check cold boot and boot updates on the target Macs before treating the new stack as hardware-tested.
+
 ## Linux
 
 | Patch in `pkgs/linux/patches` | Purpose |
@@ -37,4 +39,6 @@ The BCM4388 revision-six Wi-Fi mapping and iBoot trust-cache reservation now com
 
 The Python installer now includes both Mac mini Bluetooth vendors and resolves hardlinks in its firmware archive tests upstream. The local Wi-Fi alias patch builds on those tests.
 
-When updating a pin, apply the local patches in order, drop patches carried upstream and rebuild both kits. Check cold boot and boot updates on the target Macs before treating the new stack as hardware-tested.
+## BlueZ
+
+BlueZ 5.87 gets the upstream fix for reusing cached Bluetooth audio endpoints after a reconnect. BlueZ 5.88 includes the fix. [Upstream commit](https://github.com/bluez/bluez/commit/b7d71e5067856b0daf2f1f73b3fc95483236610e)
