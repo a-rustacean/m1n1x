@@ -1,0 +1,110 @@
+{
+  "j604": {
+    "macOSModel": "Mac16,1",
+    "soc": "t8132",
+    "name": "14-inch MacBook Pro (M4)",
+    "laptop": true,
+    "radio": "guam",
+    "rootUuid": "c50e008a-dc62-5e42-afbb-2c435c3ed7d2",
+    "firmwareBoardId": 34,
+    "acousticId": 30
+  },
+  "j614c": {
+    "macOSModel": "Mac16,6",
+    "soc": "t6041",
+    "name": "14-inch MacBook Pro (M4 Max)",
+    "laptop": true,
+    "radio": "mriya",
+    "rootUuid": "c79d2df5-37d4-5b51-9585-3a1278c507e4",
+    "firmwareBoardId": 4,
+    "acousticId": 34
+  },
+  "j614s": {
+    "macOSModel": "Mac16,8",
+    "soc": "t6040",
+    "name": "14-inch MacBook Pro (M4 Pro)",
+    "laptop": true,
+    "radio": "mriya",
+    "rootUuid": "9d5c0208-b199-5d94-80eb-f1e1fd61fbdb",
+    "firmwareBoardId": 4,
+    "acousticId": 34
+  },
+  "j616c": {
+    "macOSModel": "Mac16,5",
+    "soc": "t6041",
+    "name": "16-inch MacBook Pro (M4 Max)",
+    "laptop": true,
+    "radio": "hostomel",
+    "rootUuid": "af3893df-0baa-52dd-bbac-58366b5284c9",
+    "firmwareBoardId": 6,
+    "acousticId": 35
+  },
+  "j616s": {
+    "macOSModel": "Mac16,7",
+    "soc": "t6040",
+    "name": "16-inch MacBook Pro (M4 Pro)",
+    "laptop": true,
+    "radio": "hostomel",
+    "rootUuid": "36f9c40a-b31e-5e9f-a72c-ea6195edc142",
+    "firmwareBoardId": 6,
+    "acousticId": 35
+  },
+  "j623": {
+    "macOSModel": "Mac16,2",
+    "soc": "t8132",
+    "name": "24-inch iMac (M4, two ports)",
+    "laptop": false,
+    "radio": "paradise",
+    "rootUuid": "b6aceb15-71c8-556f-9924-78833df6967a",
+    "firmwareBoardId": 36
+  },
+  "j624": {
+    "macOSModel": "Mac16,3",
+    "soc": "t8132",
+    "name": "24-inch iMac (M4, four ports)",
+    "laptop": false,
+    "radio": "prospero",
+    "rootUuid": "b2b6babe-7c76-5493-b339-941ddaaf786e",
+    "firmwareBoardId": 38
+  },
+  "j713": {
+    "macOSModel": "Mac16,12",
+    "soc": "t8132",
+    "name": "13-inch MacBook Air (M4)",
+    "laptop": true,
+    "radio": "garden",
+    "rootUuid": "d751a464-d121-4ee8-a349-a7bce404c37e",
+    "firmwareBoardId": 44,
+    "acousticId": 37
+  },
+  "j715": {
+    "macOSModel": "Mac16,13",
+    "soc": "t8132",
+    "name": "15-inch MacBook Air (M4)",
+    "laptop": true,
+    "radio": "kos",
+    "rootUuid": "a28a28b1-56bd-59e2-aa5d-f55ea7a0f51d",
+    "firmwareBoardId": 46,
+    "acousticId": 38
+  },
+  "j773g": {
+    "macOSModel": "Mac16,10",
+    "soc": "t8132",
+    "name": "Mac mini (M4)",
+    "laptop": false,
+    "radio": "sakhalin",
+    "rootUuid": "cf886ce6-9743-4396-a1ef-2a67f52ab45d",
+    "firmwareBoardId": 42,
+    "acousticId": 36
+  },
+  "j773s": {
+    "macOSModel": "Mac16,11",
+    "soc": "t6040",
+    "name": "Mac mini (M4 Pro)",
+    "laptop": false,
+    "radio": "sakhalin",
+    "rootUuid": "7ba24aca-ed8b-50a3-bad6-d8a78b727c84",
+    "firmwareBoardId": 2,
+    "acousticId": 36
+  }
+}

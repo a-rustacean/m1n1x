@@ -16,16 +16,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  boards:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.kits.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: kits
+        run: |
+          jq -c '[to_entries[] | select(.value.radio) | {board: .key, model: .value.macOSModel}]' modules/boards.json > kits.json
+          printf 'matrix=%s\n' "$(cat kits.json)" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build ${{ matrix.board }}
+    needs: boards
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        board: [j773g, j713]
+        include: ${{ fromJSON(needs.boards.outputs.matrix) }}
     env:
       BOARD: ${{ matrix.board }}
+      MODEL: ${{ matrix.model }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,7 +63,12 @@ jobs:
         run: |
           nix build -L ".#packages.aarch64-linux.$BOARD.cache-root" -o result-cache
           test "$(cat result-cache/installer-kit/board)" = "$BOARD"
+          test "$(cat result-cache/installer-kit/model)" = "$MODEL"
           (cd result-cache/installer-kit && sha256sum --check --quiet SHA256SUMS)
+
+      - name: Check the shared kernel and every board device tree
+        if: matrix.board == 'j773g'
+        run: nix build -L --no-link .#checks.aarch64-linux.kernel-modules
 
       - name: Push the package outputs to Cachix
         if: github.repository == 'a-rustacean/m1n1x'
@@ -84,9 +104,9 @@ jobs:
           retention-days: 7
 
   publish:
-    name: Publish both kits
+    name: Publish installer kits
     if: github.repository == 'a-rustacean/m1n1x' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [boards, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -102,9 +122,11 @@ jobs:
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
+          KIT_MATRIX: ${{ needs.boards.outputs.matrix }}
         run: |
-          assets=()
-          for board in j773g j713; do
+          jq '[.[] | {key: .model, value: .board}] | from_entries' <<< "$KIT_MATRIX" > boards.json
+          assets=(boards.json)
+          for board in $(jq -r '.[].board' <<< "$KIT_MATRIX"); do
             archive="m1n1x-$board.tar.gz"
             sha256sum --check --strict "$archive.sha256"
             assets+=("$archive" "$archive.sha256")
@@ -128,7 +150,7 @@ jobs:
           else
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
               --title "Installer kits (${GITHUB_SHA::12})" \
-              --notes "Experimental dual-boot kits for the M4 Mac mini (j773g) and 13-inch M4 MacBook Air (j713). Read the [installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/GUIDE.md) before installing."
+              --notes "Experimental dual-boot kits for Apple M4, M4 Pro, and M4 Max. Read the [installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/GUIDE.md) before installing."
           fi
 
           gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber

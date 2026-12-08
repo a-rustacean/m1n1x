@@ -44,7 +44,7 @@ lsusb
 ls /dev/dri
 ```
 
-Check root filesystem growth, display, USB input, cold boot and shutdown first. Then test GPU rendering, Wi-Fi, Bluetooth and any Ethernet or USB-C ports you use. Earlier 13-inch M4 Air builds reported NVMe controller crashes during sustained writes of several gigabytes. Test that workload before relying on the Air for important data. Suspend, USB4 and USB-C display output are outside the shipped profile.
+Check root filesystem growth, display, USB input, cold boot and shutdown first. Then test GPU rendering, Wi-Fi, Bluetooth and any Ethernet or USB-C ports you use. Earlier 13-inch M4 Air builds reported NVMe controller crashes during sustained writes of several gigabytes. Test that workload before relying on the Air for important data. Suspend remains disabled. USB4 and USB-C display output use Gravity’s kernel support and still need testing with the direct m1n1x boot path. Camera firmware collection for the expanded boards still needs integration.
 
 The installer saves the Mac's speaker tuning from macOS in its local firmware archive. The setup service tries Apple's download if the archive is missing or its tuning fails verification. It retries when the connection is unavailable. PipeWire can list **Built-in Speakers** while `beatdropd` is still waiting for verified tuning and the speakers are muted. Check tuning and speaker protection with `systemctl status beatdropd-setup beatdropd`.
 

@@ -61,6 +61,10 @@ def main():
     sys.path.insert(0, str(args.installer_src / 'src'))
     import osinstall
     import payloads
+    from gravity_firmware.m4boards import BOARDS
+
+    require(BOARDS.get(args.board, {}).get('macOSModel') == args.model,
+            'the installer has no matching firmware profile for ' + args.board)
 
     params = (system / 'kernel-params').read_text().split()
     init = str(system / 'init')
@@ -82,6 +86,7 @@ def main():
         'boot_object': 'm1n1.bin',
         'next_object': 'm1n1/boot.bin',
         'package': package_name,
+        'supported_devices': [args.board + 'ap'],
         'supported_fw': [STUB_FIRMWARE],
         'partitions': [
             {'name': 'EFI', 'type': 'EFI', 'size': '524288000B', 'format': 'fat',

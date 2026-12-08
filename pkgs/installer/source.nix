@@ -13,4 +13,7 @@ applyPatches {
     hash = "sha256-pWt7bFp3ryukFrgiFzCUHAlRqD7AJSbaNSlaAtyJcfo=";
   };
   patches = lib.filesystem.listFilesRecursive ./patches;
+  postPatch = ''
+    cp ${../../modules/boards.json} gravity_firmware/m1n1x-boards.json
+  '';
 }

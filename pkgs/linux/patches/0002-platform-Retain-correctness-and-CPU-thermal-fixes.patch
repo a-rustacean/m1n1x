@@ -3,7 +3,7 @@ Date: Sat, 21 Nov 2026 12:00:00 +0000
 Subject: [PATCH] platform Retain m1n1x correctness and CPU thermal fixes
 
 Carry the downstream fixes and policy onto
-GravityLinux/linux a00279d75c4448318965d13a3e123a81f4651698.
+GravityLinux/linux 1f0456152eb5c87018fbd26b6f1b7773d5dfb6ef.
 Hardware drivers and board enablement are supplied by Gravity, not
 re-exported here. The README credits link to the original patch history
 and sign-offs; this rebased integration has no new DCO

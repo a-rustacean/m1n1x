@@ -1,0 +1,299 @@
+From: Dilshad <a-rustacean@outlook.com>
+Subject: [PATCH] installer: Match M4 board and radio profiles to the selected Mac
+
+Use the same profile for restore selection, calibration, and radio
+firmware naming. Keep the base mini's existing generic Wi-Fi aliases.
+Use the model's acoustic ID to collect its local Apple DSP configuration.
+
+Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
+---
+diff --git a/gravity_firmware/bluetooth.py b/gravity_firmware/bluetooth.py
+index 44285cb..ec2fb84 100644
+--- a/gravity_firmware/bluetooth.py
++++ b/gravity_firmware/bluetooth.py
+@@ -3,6 +3,7 @@ import logging, os, os.path, re, sys
+ from collections import namedtuple, defaultdict
+ 
+ from .core import FWFile
++from .m4boards import BOARDS
+ 
+ log = logging.getLogger("gravity_firmware.bluetooth")
+ 
+@@ -17,20 +18,9 @@ INCOMPLETE_CHIPS = set([
+ ])
+ 
+ MACHINE_OUTPUTS = {
+-    # The M4 Mac mini ships with modules from either vendor.
+-    "j773g": (
+-        "brcm/brcmbt4388c2-apple,sakhalin-a.bin",
+-        "brcm/brcmbt4388c2-apple,sakhalin-a.ptb",
+-        "brcm/brcmbt4388c2-apple,sakhalin-u.bin",
+-        "brcm/brcmbt4388c2-apple,sakhalin-u.ptb",
+-    ),
+-    # The 13-inch M4 MacBook Air ships with modules from either vendor.
+-    "j713": (
+-        "brcm/brcmbt4388c2-apple,garden-a.bin",
+-        "brcm/brcmbt4388c2-apple,garden-a.ptb",
+-        "brcm/brcmbt4388c2-apple,garden-u.bin",
+-        "brcm/brcmbt4388c2-apple,garden-u.ptb",
+-    ),
++    machine: tuple(f"brcm/brcmbt4388c2-apple,{profile['radio']}-{vendor}.{ext}"
++                   for vendor in ("a", "u") for ext in ("bin", "ptb"))
++    for machine, profile in BOARDS.items()
+ }
+ 
+ class BluetoothFWCollection(object):
+diff --git a/gravity_firmware/m4boards.py b/gravity_firmware/m4boards.py
+new file mode 100644
+index 0000000..616ce5f
+--- /dev/null
++++ b/gravity_firmware/m4boards.py
+@@ -0,0 +1,6 @@
++# SPDX-License-Identifier: MIT
++import json
++from pathlib import Path
++
++with Path(__file__).with_name("m1n1x-boards.json").open() as stream:
++    BOARDS = {name: board for name, board in json.load(stream).items() if "radio" in board}
+diff --git a/gravity_firmware/open_firmware.py b/gravity_firmware/open_firmware.py
+index 746e1a6..049b057 100644
+--- a/gravity_firmware/open_firmware.py
++++ b/gravity_firmware/open_firmware.py
+@@ -3,16 +3,13 @@ import os
+ from pathlib import Path
+ 
+ from .core import FWFile
++from .m4boards import BOARDS
+ 
+ 
+ # These files are built from open source and bundled with the installer.  They
+ # are deliberately kept separate from firmware extracted from macOS so their
+ # provenance is unambiguous.
+-MACHINE_FILES = {
+-    # AVD is not part of the first M4 release. No bundled open firmware needed.
+-    "j773g": (),
+-    "j713": (),
+-}
++MACHINE_FILES = {machine: () for machine in BOARDS}
+ 
+ 
+ class OpenFirmwareCollection(object):
+diff --git a/gravity_firmware/wifi.py b/gravity_firmware/wifi.py
+index 27a476b..66a4144 100644
+--- a/gravity_firmware/wifi.py
++++ b/gravity_firmware/wifi.py
+@@ -1,6 +1,7 @@
+ # SPDX-License-Identifier: MIT
+ import sys, os, os.path, pprint, statistics, logging
+ from .core import FWFile
++from .m4boards import BOARDS
+ 
+ log = logging.getLogger("gravity_firmware.wifi")
+ 
+@@ -44,6 +45,24 @@ MACHINE_ALIASES = {
+     },
+ }
+ 
++# The remaining M4 modules use the same SKU/vendor naming as Garden.
++for machine, profile in BOARDS.items():
++    if machine in MACHINE_ALIASES:
++        continue
++    radio = profile["radio"]
++    output = f"brcm/brcmfmac4388c0-pcie.apple,{radio}"
++    source = f"C-4388__s-C2/{radio}"
++    MACHINE_ALIASES[machine] = {
++        name.replace("garden", radio): path.replace("garden", radio)
++        for name, path in MACHINE_ALIASES["j713"].items()
++    } | {
++        f"{output}.{ext}": f"{source}.{suffix}"
++        for ext, suffix in (("clm_blob", "clmb"), ("txcap_blob", "txcb"))
++    } | {
++        f"{output}-WLMT-{vendor}-4.9.txt": f"C-4388__s-C2/P-{radio}_M-WLMT_V-{vendor}__m-4.9.txt"
++        for vendor in ("a", "u")
++    }
++
+ # Revision-six radios request C2 names. Retain the C0 names for compatibility
+ # with earlier kernels and keep each alias in its existing board profile.
+ for aliases in MACHINE_ALIASES.values():
+diff --git a/src/main.py b/src/main.py
+index 9b5ce61..b1582d5 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -2,6 +2,7 @@
+ # SPDX-License-Identifier: MIT
+ import os, os.path, shlex, subprocess, sys, time, termios, json, getpass, reporting
+ from dataclasses import dataclass
++from gravity_firmware.m4boards import BOARDS
+ 
+ import system, osenum, stub, diskutil, osinstall, gravity_firmware, m1n1
+ from util import *
+@@ -36,16 +37,12 @@ class Device:
+     min_ver: str
+     expert_only: bool
+ 
+-CHIP_MIN_VER = {0x8132: "26.6.2"}  # T8132, M4
+-DEVICES = {
+-    "j773gap": Device("26.6.2", False),  # Mac mini (M4, 2024)
+-    "j713ap": Device("26.6.2", False),  # MacBook Air (13-inch, M4, 2025)
+-}
++CHIP_MIN_VER = {int(board["soc"][1:], 16): "26.6.2" for board in BOARDS.values()}
++DEVICES = {name + "ap": Device("26.6.2", False) for name in BOARDS}
+ 
+ IPSW_VERSIONS = [
+-    # Keep this entry current with an Apple-signed restore image for Mac16,10
+-    # and Mac16,12.
+-    IPSW("26.6.2", "26.5", "0", "0", False, ["j773gap", "j713ap"],
++    # Universal Apple 25G83 restore image qualified for these board identities.
++    IPSW("26.6.2", "26.5", "0", "0", False, list(DEVICES),
+          "https://updates.cdn-apple.com/2026SummerFCS/fullrestores/140-75212/A2A24B94-1FC1-45A3-93F7-C51B02AF1F4D/UniversalMac_26.6.2_25G83_Restore.ipsw"),
+     # The drivers are still being ported to this firmware.
+     IPSW("27.2", "27.2", "0", "0", False, ["j713ap"],
+@@ -552,7 +549,12 @@ class InstallerMain:
+         return ipsw
+ 
+     def choose_os(self):
+-        os_list = self.data["os_list"]
++        device = self.sysinfo.device_class
++        os_list = [entry for entry in self.data["os_list"]
++                   if "supported_devices" not in entry or device in entry["supported_devices"]]
++        if not os_list:
++            p_error(f"This kit does not contain a system for {device}.")
++            sys.exit(1)
+         if not self.expert:
+             os_list = [i for i in os_list if not i.get("expert", False)]
+         if self.cur_disk != self.sys_disk:
+@@ -897,10 +899,14 @@ class InstallerMain:
+ 
+         self.chip_min_ver = CHIP_MIN_VER.get(self.sysinfo.chip_id, None)
+         self.device = DEVICES.get(self.sysinfo.device_class, None)
+-        if not self.chip_min_ver or not self.device or (self.device.expert_only and not self.expert):
+-            p_error("This device is not supported yet!")
+-            p_error("Gravity Linux supports only the M4 Mac mini (j773gap) and the")
+-            p_error("13-inch M4 MacBook Air (j713ap).")
++        profile = BOARDS.get(self.sysinfo.device_class.removesuffix("ap"))
++        if (
++            not self.device or not profile
++            or self.sysinfo.chip_id != int(profile["soc"][1:], 16)
++            or self.sysinfo.board_id != profile["firmwareBoardId"]
++            or (self.device.expert_only and not self.expert)
++        ):
++            p_error("This m1n1x installer does not have a profile for this device.")
+             print()
+             p_error("   https://gravitylinux.org/docs/hardware")
+             print()
+diff --git a/src/stub.py b/src/stub.py
+index 11066b6..36b916c 100644
+--- a/src/stub.py
++++ b/src/stub.py
+@@ -4,6 +4,7 @@ import osenum
+ import tarfile
+ from recovery import RecoveryImage, mounted_recovery
+ from gravity_firmware.wifi import WiFiFWCollection
++from gravity_firmware.m4boards import BOARDS
+ from gravity_firmware.bluetooth import BluetoothFWCollection
+ from gravity_firmware.radio_calibration import BluetoothCalibration, WiFiCalibration
+ from gravity_firmware.multitouch import MultitouchFWCollection
+@@ -13,8 +14,8 @@ from gravity_firmware.als import AlsFWCollection, FACTORY_DIR
+ from gravity_firmware.open_firmware import OpenFirmwareCollection
+ from util import *
+ 
+-# Linux uses neither ISP nor ALS firmware on these machines.
+-NO_ISP_ALS = ("j773g", "j713")
++# The legacy ISP/ALS extractor targets older camera firmware layouts.
++NO_ISP_ALS = BOARDS.keys()
+ 
+ class StubInstaller(PackageInstaller):
+     def __init__(self, sysinfo, dutil, osinfo):
+@@ -469,7 +470,7 @@ class StubInstaller(PackageInstaller):
+             machine = machine[:-2]
+ 
+         calibrations = []
+-        if machine == "j773g":
++        if machine in ("j773g", "j773s"):
+             for kind in (BluetoothCalibration, WiFiCalibration):
+                 calibration = kind.collect()
+                 if calibration is not None:
+@@ -567,7 +568,7 @@ class StubInstaller(PackageInstaller):
+                         archive.add(recovery / "usr/sbin/appleh13camerad",
+                                     arcname="appleh13camerad")
+                         archive.add(FACTORY_DIR, arcname=os.path.basename(FACTORY_DIR))
+-                    acoustic_id = {"j773g": 36, "j713": 37}.get(machine)
++                    acoustic_id = self.sysinfo.acoustic_id or BOARDS[machine].get("acousticId")
+                     if acoustic_id is not None:
+                         aid = f"AID{acoustic_id}"
+                         dsp = f"/System/Library/Audio/Tunings/{aid}/DSP"
+diff --git a/src/system.py b/src/system.py
+index 1d93c79..cb7fbc9 100644
+--- a/src/system.py
++++ b/src/system.py
+@@ -27,6 +27,10 @@ class SystemInfo:
+         self.dt = dt
+         self.chosen = chosen = self.get_child(dt, "chosen")
+         self.product = product = self.get_child(dt, "product")
++        audio = next((child for child in product.get("IORegistryEntryChildren", ())
++                      if child.get("IORegistryEntryName") == "audio"), {})
++        acoustic_id = audio.get("acoustic-id")
++        self.acoustic_id = self.get_int(acoustic_id) if isinstance(acoustic_id, bytes) and len(acoustic_id) == 4 else None
+ 
+         sys_compat = self.get_list(dt["compatible"])
+         self.device_class = sys_compat[0].lower()
+diff --git a/tests/test_m4_firmware.py b/tests/test_m4_firmware.py
+index e648089..2d55d1d 100644
+--- a/tests/test_m4_firmware.py
++++ b/tests/test_m4_firmware.py
+@@ -5,10 +5,11 @@ import tempfile
+ import unittest
+ from pathlib import Path
+ 
+-from gravity_firmware.bluetooth import BluetoothFWCollection
++from gravity_firmware.bluetooth import BluetoothFWCollection, MACHINE_OUTPUTS
++from gravity_firmware.m4boards import BOARDS
+ from gravity_firmware.core import FWPackage
+ from gravity_firmware.open_firmware import OpenFirmwareCollection
+-from gravity_firmware.wifi import WiFiFWCollection
++from gravity_firmware.wifi import MACHINE_ALIASES, WiFiFWCollection
+ 
+ 
+ M4_WIFI_SOURCES = {
+@@ -300,10 +301,37 @@ class J713FirmwareTest(unittest.TestCase):
+     def test_unknown_machine_profile_is_rejected(self):
+         for collection, source in ((WiFiFWCollection, self.wifi),
+                                    (BluetoothFWCollection, self.bluetooth)):
+-            with self.assertRaisesRegex(ValueError, "j715"):
+-                collection(str(source), machine="j715")
+-        with self.assertRaisesRegex(ValueError, "j715"):
+-            OpenFirmwareCollection(machine="j715")
++            with self.assertRaisesRegex(ValueError, "j575c"):
++                collection(str(source), machine="j575c")
++        with self.assertRaisesRegex(ValueError, "j575c"):
++            OpenFirmwareCollection(machine="j575c")
++
++
++class M4BoardProfilesTest(unittest.TestCase):
++    def test_radio_profiles_are_scoped_to_the_board_module(self):
++        for machine, profile in BOARDS.items():
++            with self.subTest(machine=machine), tempfile.TemporaryDirectory() as temp:
++                directory = Path(temp)
++                radio = profile["radio"]
++                for source in set(MACHINE_ALIASES[machine].values()):
++                    path = directory / source
++                    path.parent.mkdir(parents=True, exist_ok=True)
++                    path.write_bytes(b"key=value\n" if path.suffix == ".txt" else b"firmware")
++                wifi = dict(WiFiFWCollection(directory, machine=machine).files())
++                alias = "brcm/brcmfmac4388c2-pcie"
++                if machine != "j773g":
++                    alias += f".apple,{radio}"
++                self.assertIn(alias + ".bin", wifi)
++                self.assertIn(alias + ".sig", wifi)
++
++                for module in (radio, "unrelated"):
++                    for vendor in ("AMKOR", "USI"):
++                        for ext in ("bin", "ptb"):
++                            path = directory / f"BCM4388C2_1_PCIE_macOS_Willamette_{module}_OS_{vendor}_123.{ext}"
++                            path.write_bytes(b"radio")
++                bluetooth = dict(BluetoothFWCollection(directory, machine=machine).files())
++                self.assertEqual(set(bluetooth), set(MACHINE_OUTPUTS[machine]))
++                self.assertTrue(all(f"apple,{radio}-" in name for name in bluetooth))
+ 
+ 
+ if __name__ == "__main__":

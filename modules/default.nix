@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.hardware.m1n1x;
+  boards = import ./boards.nix;
   inherit (lib)
     mkDefault
     mkEnableOption
@@ -55,7 +56,8 @@ in
 
     soc = mkOption {
       type = types.strMatching "t[0-9]+";
-      default = "t8132";
+      default = boards.${cfg.board}.soc or "t8132";
+      defaultText = lib.literalMD "The selected board's SoC, or `t8132`.";
       description = "Apple SoC identifier used to derive the devicetree filename.";
     };
 

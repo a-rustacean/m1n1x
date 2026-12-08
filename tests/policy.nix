@@ -6,10 +6,11 @@ let
   params = cfg.boot.kernelParams;
   login = cfg.services.logind.settings.Login;
   sleep = cfg.systemd.sleep.settings.Sleep;
+  board = (import ../modules/boards.nix).${cfg.hardware.m1n1x.board};
 
   rules = {
     "devicetree matches the selected board" =
-      cfg.hardware.deviceTree.filter == "t8132-${cfg.hardware.m1n1x.board}.dtb";
+      cfg.hardware.deviceTree.filter == "${board.soc}-${cfg.hardware.m1n1x.board}.dtb";
     "the Mac mini has both on-board Ethernet drivers" =
       cfg.hardware.m1n1x.board != "j773g"
       || (kernel.config.CONFIG_TIGON3 or "n") == "m" && (kernel.config.CONFIG_AQTION or "n") == "m";
@@ -26,7 +27,7 @@ let
       && sleep.AllowHybridSleep == "no"
       && sleep.AllowSuspendThenHibernate == "no";
     "closing the lid powers off" =
-      cfg.hardware.m1n1x.board != "j713"
+      !board.laptop
       || (login.HandleLidSwitch == "poweroff" && login.HandleLidSwitchExternalPower == "poweroff");
     "initrd is gzip, as the installer requires" = cfg.boot.initrd.compressor == "gzip";
     "boot.bin is written by m1n1x-boot" =

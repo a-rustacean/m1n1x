@@ -19,11 +19,6 @@ main() (
 
   [[ $(uname -s) == Darwin && $(uname -m) == arm64 ]] || die 'Run from native arm64 macOS.'
   model=$(sysctl -n hw.model)
-  case "$model" in
-    Mac16,10) board=j773g ;;
-    Mac16,12) board=j713 ;;
-    *) die "There is no published installer kit for $model." ;;
-  esac
   if ! { exec 3<>/dev/tty; } 2>/dev/null; then
     die 'Open Terminal to run the interactive installer.'
   fi
@@ -43,6 +38,18 @@ main() (
   cd "$work"
 
   asset_url="$repo/releases/download/$tag"
+  if download --silent --output boards.json "$asset_url/boards.json"; then
+    board=$(/usr/bin/plutil -extract "$model" raw -o - boards.json 2>/dev/null) ||
+      die "There is no published installer kit for $model."
+  else
+    # Older releases published kits for these two models without an index.
+    case "$model" in
+      Mac16,10) board=j773g ;;
+      Mac16,12) board=j713 ;;
+      *) die "There is no published installer kit for $model in $tag." ;;
+    esac
+  fi
+  [[ $board =~ ^[a-z][a-z0-9]*$ ]] || die 'The release has an invalid board index.'
   archive="m1n1x-$board.tar.gz"
   printf 'Downloading the %s installer kit from %s.\n' "$board" "$tag"
   download --silent --output "$archive.sha256" "$asset_url/$archive.sha256"

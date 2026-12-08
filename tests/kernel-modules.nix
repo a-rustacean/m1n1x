@@ -1,5 +1,9 @@
 # A reduced configuration drops modules silently when a dependency goes.
-{ pkgs, kernel }:
+{
+  pkgs,
+  kernel,
+  boards,
+}:
 pkgs.runCommand "m1n1x-kernel-modules" { nativeBuildInputs = [ pkgs.dtc ]; } ''
   dir=${kernel.modules}/lib/modules/${kernel.modDirVersion}
   { find "$dir" -name '*.ko*'; cat "$dir/modules.builtin"; } \
@@ -13,6 +17,12 @@ pkgs.runCommand "m1n1x-kernel-modules" { nativeBuildInputs = [ pkgs.dtc ]; } ''
     fi
   done < ${../pkgs/linux/required-modules.txt}
   [ "$missing" = 0 ] || exit 1
+
+  ${pkgs.lib.concatStringsSep "\n" (
+    pkgs.lib.mapAttrsToList (board: profile: ''
+      test "$(fdtget -t s ${kernel}/dtbs/apple/${profile.soc}-${board}.dtb / compatible | cut -d' ' -f1)" = apple,${board}
+    '') boards
+  )}
 
   for board in j773g j713; do
     dtb=${kernel}/dtbs/apple/t8132-$board.dtb

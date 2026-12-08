@@ -58,6 +58,16 @@ rustPlatform.buildRustPackage {
     install -Dm644 "$profiles/macaudio-j713-HiFi.conf" "$ucm/macaudio/j713/HiFi.conf"
     install -Dm644 "$profiles/macaudio-j713-Headphones.conf" "$ucm/macaudio/j713/Headphones.conf"
     install -Dm644 "$profiles/aop_audio-j713.conf" "$ucm/aop_audio/MacBook Air J713 High-Power Audio Interface.conf"
+    install -Dm644 "$profiles/macaudio-j715.conf" "$ucm/macaudio/MacBook Air J715 Headphones.conf"
+    install -Dm644 "$profiles/macaudio-j715-HiFi.conf" "$ucm/macaudio/j715/HiFi.conf"
+    install -Dm644 "$profiles/macaudio-j715-Headphones.conf" "$ucm/macaudio/j715/Headphones.conf"
+    install -Dm644 "$profiles/aop_audio-j715.conf" "$ucm/aop_audio/MacBook Air J715 High-Power Audio Interface.conf"
+    install -Dm644 "$profiles/macaudio-j604.conf" "$ucm/macaudio/MacBook Pro J604.conf"
+    install -Dm644 "$profiles/macaudio-j604-HiFi.conf" "$ucm/macaudio/j604/HiFi.conf"
+    install -Dm644 "$profiles/macaudio-j604-Headphones.conf" "$ucm/macaudio/j604/Headphones.conf"
+    for board in j604 j614 j616; do
+      install -Dm644 "$profiles/aop_audio-$board.conf" "$ucm/aop_audio/MacBook Pro ''${board^^} High-Power Audio Interface.conf"
+    done
     install -Dm644 "$profiles/LICENSE.alsa-ucm-conf-asahi" "$out/share/licenses/beatdropd/LICENSE.alsa-ucm-conf-asahi"
   '';
 

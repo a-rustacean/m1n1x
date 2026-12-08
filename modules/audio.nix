@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.hardware.m1n1x;
+  boards = import ./boards.nix;
   pipewire = config.services.pipewire;
   bluetooth = config.hardware.bluetooth;
   bluez = pkgs.bluez;
@@ -53,11 +54,8 @@ let
 in
 {
   options.hardware.m1n1x.audio.enable = lib.mkEnableOption "the Gravity audio stack" // {
-    default = builtins.elem cfg.board [
-      "j773g"
-      "j713"
-    ];
-    defaultText = lib.literalMD "Enabled for the M4 Mac mini and 13-inch M4 MacBook Air.";
+    default = builtins.hasAttr cfg.board boards;
+    defaultText = lib.literalMD "Enabled for boards shipped by m1n1x.";
   };
 
   config = lib.mkIf (cfg.enable && cfg.audio.enable) {

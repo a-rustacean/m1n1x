@@ -9,7 +9,10 @@
       inherit (nixpkgs) lib;
       linux = "aarch64-linux";
       pkgs = nixpkgs.legacyPackages.${linux};
-      forBoard = lib.genAttrs (builtins.attrNames (import ./modules/boards.nix));
+      boards = import ./modules/boards.nix;
+      kitBoards = lib.filterAttrs (_: board: board ? radio) boards;
+      forBoard = lib.genAttrs (builtins.attrNames boards);
+      forKit = lib.genAttrs (builtins.attrNames kitBoards);
 
       nixosModules = forBoard (
         board:
@@ -20,7 +23,7 @@
         }
       );
 
-      nixosConfigurations = forBoard (
+      nixosConfigurations = forKit (
         board:
         lib.nixosSystem {
           modules = [
@@ -33,7 +36,7 @@
     {
       inherit nixosModules nixosConfigurations;
 
-      packages.${linux} = forBoard (
+      packages.${linux} = forKit (
         board:
         let
           cfg = nixosConfigurations.${board}.config;
@@ -66,7 +69,7 @@
         // {
           boot-updater = pkgs.callPackage ./pkgs/m1n1x-boot { };
           kernel-modules = import ./tests/kernel-modules.nix {
-            inherit pkgs;
+            inherit boards pkgs;
             inherit (nixosConfigurations.j773g.config.hardware.m1n1x.packages) kernel;
           };
         };

@@ -21,6 +21,7 @@ in
 
     # USB-C Ethernet adapters with an RTL8153 load a firmware patch.
     hardware.firmware = [
+      pkgs.avd-fw
       (pkgs.runCommand "rtl8153-firmware" { } ''
         install -Dm444 -t $out/lib/firmware/rtl_nic ${pkgs.linux-firmware}/lib/firmware/rtl_nic/rtl8153*.fw
       '')

@@ -1,6 +1,6 @@
 {
   lib,
-  fetchFromGitHub,
+  fetchzip,
   linuxKernel,
   llvmPackages_21,
   buildPackages,
@@ -9,7 +9,7 @@
   kernelPatches ? [ ],
   randstructSeed ? "",
   features ? { },
-  # Shared T8132 configuration generated from config/.
+  # Shared M4-family configuration generated from config/.
   configfile ? ./t8132.config,
 }:
 (linuxKernel.manualConfig {
@@ -18,15 +18,14 @@
   # Must match CONFIG_LOCALVERSION.
   modDirVersion = "7.3.0-m1n1x";
 
-  # Source for Gravity's stable 7.3.0-538.gravity package.
-  src = fetchFromGitHub {
-    owner = "GravityLinux";
-    repo = "linux";
-    rev = "a00279d75c4448318965d13a3e123a81f4651698";
-    hash = "sha256-6FOEWUN37D0J80Y8w6jCho3oYpQKyrhJ/+Gu/BhJpXQ=";
+  # Source for Gravity's stable 7.3.0-539.gravity package.
+  src = fetchzip {
+    url = "https://codeload.github.com/GravityLinux/linux/tar.gz/1f0456152eb5c87018fbd26b6f1b7773d5dfb6ef";
+    extension = "tar.gz";
+    hash = "sha256-X3K5C1EnhLzRfUFE2FGLxIzcNhGhwmzyuQWw6YuBp9I=";
   };
 
-  # Shared T8132 support and board-local J713/J773G enablement.
+  # Shared M4 platform support and direct Graviton handoff.
   kernelPatches =
     map (name: {
       inherit name;

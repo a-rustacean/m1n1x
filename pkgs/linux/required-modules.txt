@@ -1,4 +1,4 @@
-# What m1n1x uses on either board, plus hardware it may plug in, built in or as
+# What m1n1x uses across M4 boards, plus hardware it may plug in, built in or as
 # modules. Checked by checks.kernel-modules.
 
 # Platform
@@ -33,6 +33,13 @@ rfkill
 
 # GPU
 gravity
+mux_apple_display_crossbar
+
+# Media and cameras
+apple_ane
+apple_avd
+apple_ave
+apple_isp
 
 # Audio
 apple_admac
@@ -49,6 +56,9 @@ phy_apple_atc
 sn201202x
 tps6598x_core
 xhci_plat_hcd
+xhci_pci
+thunderbolt_apple
+reset_apple_cio
 cdc_ether
 cdc_ncm
 r8152

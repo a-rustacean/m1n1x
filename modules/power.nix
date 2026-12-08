@@ -1,5 +1,8 @@
 # Sleep does not work yet, so a closed lid powers off.
 { config, lib, ... }:
+let
+  board = (import ./boards.nix).${config.hardware.m1n1x.board} or { };
+in
 {
   config = lib.mkIf config.hardware.m1n1x.enable {
     boot.kernelModules = [ "apple_soc_cpufreq" ];
@@ -22,7 +25,7 @@
       AllowHybridSleep = lib.mkDefault "no";
       AllowSuspendThenHibernate = lib.mkDefault "no";
     };
-    services.logind.settings.Login = lib.mkIf (config.hardware.m1n1x.board == "j713") {
+    services.logind.settings.Login = lib.mkIf (board.laptop or false) {
       HandleLidSwitch = lib.mkDefault "poweroff";
       HandleLidSwitchExternalPower = lib.mkDefault "poweroff";
       HandleLidSwitchDocked = lib.mkDefault "ignore";

@@ -1,29 +1,88 @@
 From: Dilshad <a-rustacean@outlook.com>
-Date: Sat, 21 Nov 2026 12:00:00 +0000
-Subject: [PATCH] arm64 dts Retain m1n1x direct m1n1 board policy
+Subject: [PATCH] arm64: dts: Adapt M4 boards for direct Graviton boot
 
-Carry the downstream fixes and policy onto
-GravityLinux/linux a00279d75c4448318965d13a3e123a81f4651698.
-Hardware drivers and board enablement are supplied by Gravity, not
-re-exported here. The README credits link to the original patch history
-and sign-offs; this rebased integration has no new DCO
-sign-off and is not an upstream submission. See docs/SOURCES.md.
+Retain the local Air thermal limits and start GPU and PMP after the
+bootloader provides their reserved state. Avoid expecting a live U-Boot
+trackpad session on any of the M4 laptops running the direct loader.
+
+Keep upstream's device status for USB4, DisplayPort and camera so the
+expanded kernel configuration can drive those devices.
 
 Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
 ---
+diff --git a/arch/arm64/boot/dts/apple/t6040-j614s.dts b/arch/arm64/boot/dts/apple/t6040-j614s.dts
+index 7c496f5..86bb753 100644
+--- a/arch/arm64/boot/dts/apple/t6040-j614s.dts
++++ b/arch/arm64/boot/dts/apple/t6040-j614s.dts
+@@ -86,7 +86,6 @@ &bluetooth0 {
+ 
+ /* Adopt MTP session if U-Boot leaves it running; falls back to cold boot. */
+ &mtp {
+-	apple,live-handoff-capable;
+ };
+ 
+ &mtp_multitouch {
+diff --git a/arch/arm64/boot/dts/apple/t6040-j616s.dts b/arch/arm64/boot/dts/apple/t6040-j616s.dts
+index 4d58a94..3143a7e 100644
+--- a/arch/arm64/boot/dts/apple/t6040-j616s.dts
++++ b/arch/arm64/boot/dts/apple/t6040-j616s.dts
+@@ -73,7 +73,6 @@ &aop_audio {
+ 
+ /* Adopt MTP session if U-Boot leaves it running; falls back to cold boot. */
+ &mtp {
+-	apple,live-handoff-capable;
+ };
+ 
+ &mtp_multitouch {
+diff --git a/arch/arm64/boot/dts/apple/t6041-j614c.dts b/arch/arm64/boot/dts/apple/t6041-j614c.dts
+index e030a30..395a618 100644
+--- a/arch/arm64/boot/dts/apple/t6041-j614c.dts
++++ b/arch/arm64/boot/dts/apple/t6041-j614c.dts
+@@ -75,7 +75,6 @@ &aop_audio {
+ 
+ /* Adopt MTP session if U-Boot leaves it running; falls back to cold boot. */
+ &mtp {
+-	apple,live-handoff-capable;
+ };
+ 
+ &wifi0 {
+diff --git a/arch/arm64/boot/dts/apple/t6041-j616c.dts b/arch/arm64/boot/dts/apple/t6041-j616c.dts
+index 3076fd6..38d4937 100644
+--- a/arch/arm64/boot/dts/apple/t6041-j616c.dts
++++ b/arch/arm64/boot/dts/apple/t6041-j616c.dts
+@@ -33,7 +33,6 @@ &aop_audio {
+ 
+ /* This kernel adopts the MTP session U-Boot leaves running. */
+ &mtp {
+-	apple,live-handoff-capable;
+ };
+ / {
+     compatible = "apple,j616c", "apple,t6041", "apple,arm-platform";
+diff --git a/arch/arm64/boot/dts/apple/t8132-j604.dts b/arch/arm64/boot/dts/apple/t8132-j604.dts
+index b2e2c5e..011286d 100644
+--- a/arch/arm64/boot/dts/apple/t8132-j604.dts
++++ b/arch/arm64/boot/dts/apple/t8132-j604.dts
+@@ -438,7 +438,6 @@ sdhci0: mmc@0,0 {
+  */
+ &mtp {
+ 	status = "okay";
+-	apple,live-handoff-capable;
+ };
+ 
+ &mtp_mbox {
 diff --git a/arch/arm64/boot/dts/apple/t8132-j713.dts b/arch/arm64/boot/dts/apple/t8132-j713.dts
-index a932c46..4506674 100644
+index c7dc63e..107c113 100644
 --- a/arch/arm64/boot/dts/apple/t8132-j713.dts
 +++ b/arch/arm64/boot/dts/apple/t8132-j713.dts
-@@ -16,6 +16,7 @@
- / {
+@@ -17,6 +17,7 @@ / {
  	compatible = "apple,j713", "apple,t8132", "apple,arm-platform";
  	model = "Apple MacBook Air (13-inch, M4, 2025)";
+ 	chassis-type = "laptop";
 +	/delete-node/ thermal-zones;
  
  	sound {
  		compatible = "apple,j713-macaudio", "apple,macaudio";
-@@ -54,6 +55,111 @@ cpu {
+@@ -55,6 +56,111 @@ cpu {
  			};
  		};
  	};
@@ -135,7 +194,7 @@ index a932c46..4506674 100644
  };
  
  &dcp {
-@@ -193,6 +299,27 @@ multi-touch {
+@@ -174,6 +280,27 @@ multi-touch {
  #include "t8132-air-dp-altmode.dtsi"
  
  &smc_hwmon {
@@ -163,7 +222,7 @@ index a932c46..4506674 100644
  	/* Slow SMC temperature estimates; physical sensor locations are unknown. */
  	temperature-TVS0 {
  		label = "Chassis Estimate TVS0";
-@@ -319,3 +446,67 @@ &ps_disp_fe {
+@@ -200,3 +327,44 @@ &ps_disp_fe {
  &ps_disp_sys {
  	/delete-property/ apple,always-on;
  };
@@ -172,29 +231,6 @@ index a932c46..4506674 100644
 +&mtp { /delete-property/ apple,live-handoff-capable; };
 +&{/led-controller/led-0} { default-state = "off"; };
 +&smc_gpio { apple,output-templates = <0x1c 0x10000>; };
-+
-+/* Unqualified camera and external displays remain off. */
-+&isp { status = "disabled"; };
-+&isp_dart0 { status = "disabled"; };
-+&isp_dart1 { status = "disabled"; };
-+&isp_dart2 { status = "disabled"; };
-+&pmp_report_isp { status = "disabled"; };
-+&ps_isp_sys { status = "disabled"; };
-+&ps_ispsens0 { status = "disabled"; };
-+&ps_ispsens1 { status = "disabled"; };
-+&ps_isp_cpu { status = "disabled"; };
-+&ps_isp_cpu_core0 { status = "disabled"; };
-+&ps_isp_cpu_core1 { status = "disabled"; };
-+&ps_isp_fe { status = "disabled"; };
-+&ps_isp_dprx { status = "disabled"; };
-+&ps_isp_secure { status = "disabled"; };
-+&ps_isp_sts0 { status = "disabled"; };
-+&ps_isp_sts1 { status = "disabled"; };
-+&ps_isp_pearl { status = "disabled"; };
-+&ps_isp_be { status = "disabled"; };
-+&ps_isp_clr { status = "disabled"; };
-+&ps_isp_cvd { status = "disabled"; };
-+&ps_isp_cvm { status = "disabled"; };
 +
 +#include "t8132-m1n1x.dtsi"
 +
@@ -231,38 +267,38 @@ index a932c46..4506674 100644
 +	opp19 { opp-microwatt = <5776890>; };
 +	opp20 { opp-microwatt = <5940083>; };
 +};
+diff --git a/arch/arm64/boot/dts/apple/t8132-j715.dts b/arch/arm64/boot/dts/apple/t8132-j715.dts
+index 39ed729..908880d 100644
+--- a/arch/arm64/boot/dts/apple/t8132-j715.dts
++++ b/arch/arm64/boot/dts/apple/t8132-j715.dts
+@@ -76,7 +76,6 @@ panel: panel {
+ 
+ /* This kernel adopts the MTP session U-Boot leaves running. */
+ &mtp {
+-	apple,live-handoff-capable;
+ };
+ 
+ &mtp_hid {
 diff --git a/arch/arm64/boot/dts/apple/t8132-j773g.dts b/arch/arm64/boot/dts/apple/t8132-j773g.dts
-index d917d93..2b4b6a4 100644
+index 153acf6..0b34618 100644
 --- a/arch/arm64/boot/dts/apple/t8132-j773g.dts
 +++ b/arch/arm64/boot/dts/apple/t8132-j773g.dts
-@@ -510,3 +510,11 @@ &ps_disp_fe {
- &ps_disp_sys {
+@@ -506,3 +506,7 @@ &ps_nub_spmi_a1 {
  	/delete-property/ apple,always-on;
+ 	status = "disabled";
  };
 +
-+/* A fixed hub is not a role-switched Type-C connection. */
++/* A fixed USB hub does not switch roles. */
 +&dwc3_2 { /delete-property/ usb-role-switch; };
-+&{/soc/display-port-1} { status = "disabled"; };
-+&{/soc/display-port-3} { status = "disabled"; };
-+&{/soc/cio@419ac0000} { status = "disabled"; };
-+
 +#include "t8132-m1n1x.dtsi"
 diff --git a/arch/arm64/boot/dts/apple/t8132-m1n1x.dtsi b/arch/arm64/boot/dts/apple/t8132-m1n1x.dtsi
 new file mode 100644
-index 0000000..1f057ce
+index 0000000..46e796d
 --- /dev/null
 +++ b/arch/arm64/boot/dts/apple/t8132-m1n1x.dtsi
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,10 @@
 +// SPDX-License-Identifier: GPL-2.0+ OR MIT
-+/* m1n1x's direct-m1n1 boot policy, shared by J713 and J773G only. */
-+/ {
-+	aliases {
-+		/delete-property/ dcpext0;
-+		/delete-property/ dcpext1;
-+		/delete-property/ dispext0_piodma;
-+		/delete-property/ dispext1_piodma;
-+	};
-+};
++/* Direct Graviton handoff for the original J713 and J773G profiles. */
 +
 +/* m1n1 enables these only after supplying their reserved firmware state. */
 +&gpu { status = "disabled"; };
@@ -271,23 +307,8 @@ index 0000000..1f057ce
 +	compatible = "apple,t8132-asc-mailbox", "apple,asc-mailbox-v4";
 +};
 +&framebuffer0 { /delete-property/ post-init-providers; };
-+
-+&dcpext0 { status = "disabled"; };
-+&dcpext1 { status = "disabled"; };
-+&display { iommus = <&disp0_dart 0>; };
-+&dcp {
-+	/delete-property/ power-domains;
-+	/delete-property/ power-domain-names;
-+};
-+&ps_disp_cpu { status = "disabled"; };
-+&ps_disp_fe { apple,always-on; };
-+&ps_disp_sys { apple,always-on; };
-+&dpaudio1 { status = "disabled"; };
-+&dpaudio2 { status = "disabled"; };
-+&{/soc/cio@401ac0000} { status = "disabled"; };
-+&{/soc/cio@409ac0000} { status = "disabled"; };
 diff --git a/arch/arm64/boot/dts/apple/t8132.dtsi b/arch/arm64/boot/dts/apple/t8132.dtsi
-index 6d4dfa8..31ef607 100644
+index 1e1f7a9..f2b43dd 100644
 --- a/arch/arm64/boot/dts/apple/t8132.dtsi
 +++ b/arch/arm64/boot/dts/apple/t8132.dtsi
 @@ -15,6 +15,9 @@

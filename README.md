@@ -2,12 +2,23 @@
 
 Run NixOS directly on an Apple Silicon Mac alongside macOS. m1n1x provides board-specific NixOS modules and macOS installer kits.
 
-| Mac | Board | Module | Kit under `packages.aarch64-linux` |
+| Mac | Board | NixOS module | Installer kit |
 | --- | --- | --- | --- |
-| M4 Mac mini (2024, `Mac16,10`) | `j773g` | `nixosModules.j773g` | `j773g.installer-kit` |
-| 13-inch M4 MacBook Air (2025, `Mac16,12`) | `j713` | `nixosModules.j713` | `j713.installer-kit` |
+| Mac mini (M4) (`Mac16,10`) | `j773g` | `nixosModules.j773g` | `j773g.installer-kit` |
+| Mac mini (M4 Pro) (`Mac16,11`) | `j773s` | `nixosModules.j773s` | `j773s.installer-kit` |
+| 13-inch MacBook Air (M4) (`Mac16,12`) | `j713` | `nixosModules.j713` | `j713.installer-kit` |
+| 15-inch MacBook Air (M4) (`Mac16,13`) | `j715` | `nixosModules.j715` | `j715.installer-kit` |
+| 14-inch MacBook Pro (M4) (`Mac16,1`) | `j604` | `nixosModules.j604` | `j604.installer-kit` |
+| 14-inch MacBook Pro (M4 Pro) (`Mac16,8`) | `j614s` | `nixosModules.j614s` | `j614s.installer-kit` |
+| 14-inch MacBook Pro (M4 Max) (`Mac16,6`) | `j614c` | `nixosModules.j614c` | `j614c.installer-kit` |
+| 16-inch MacBook Pro (M4 Pro) (`Mac16,7`) | `j616s` | `nixosModules.j616s` | `j616s.installer-kit` |
+| 16-inch MacBook Pro (M4 Max) (`Mac16,5`) | `j616c` | `nixosModules.j616c` | `j616c.installer-kit` |
+| 24-inch iMac (M4, two ports) (`Mac16,2`) | `j623` | `nixosModules.j623` | `j623.installer-kit` |
+| 24-inch iMac (M4, four ports) (`Mac16,3`) | `j624` | `nixosModules.j624` | `j624.installer-kit` |
 
-The M4 Mac mini has booted to a NixOS console. The kernel includes support for internal storage, USB host, Wi-Fi, Bluetooth, the M4 GPU, mini Ethernet and HDMI, and the Air's internal display. Both boards enable audio with PipeWire and Gravity's `beatdropd` speaker protection by default. Audio and other peripherals still need testing on hardware. Suspend, USB4 and USB-C display output are outside the shipped profile. [Hardware checks and Air storage caveat](docs/GUIDE.md#first-boot)
+The new kits use Gravity’s M4 kernel and still need physical boot and peripheral testing. The iMac profiles use Gravity’s device trees and radio mappings verified against Apple firmware. [Gravity board profiles](https://github.com/GravityLinux/installer/blob/945ed10ee68637715fb5d780d2a2bc6ea036eb06/docs/m4-boards.md) · [Source pins](docs/SOURCES.md)
+
+The M4 Max Mac Studio (`j575c`) still needs a device tree for Gravity’s kernel and Graviton. Aurora’s tested board tree uses additional kernel files and a different bootloader. [M4 Max Mac Studio hardware report](https://github.com/aurora-silicon/linux/issues/1498)
 
 ## Install from macOS
 
@@ -40,7 +51,7 @@ The modules target `nixos-26.11` and `nixos-unstable`. Choose your own Nixpkgs i
   outputs = { self, nixpkgs, m1n1x, ... }: {
     nixosConfigurations.my-mac = nixpkgs.lib.nixosSystem {
       modules = [
-        m1n1x.nixosModules.j773g # Use j713 for the 13-inch M4 Air.
+        m1n1x.nixosModules.j773g # Select the module for your Mac.
         ./configuration.nix
         { hardware.m1n1x.image.enable = true; }
       ];
@@ -74,7 +85,7 @@ nix build .#packages.aarch64-linux.installer-kit -o result-kit
 
 You can also build your host kit directly at `nixosConfigurations.my-mac.config.system.build.installer-kit`. [Run a locally built kit](docs/GUIDE.md#run-a-locally-built-kit)
 
-Each board's package namespace also exposes `kernel`, `mesa`, `stage1`, `stage2`, and `beatdropd`. CI builds both boards' packages on branch pushes and publishes them to Cachix. The last 10 successful `main` builds per board are pinned. Older outputs become eligible for cache collection. CI also publishes both kits together as a GitHub release from `main`. [Cachix retention](https://docs.cachix.org/pins)
+Each board's package namespace also exposes `kernel`, `mesa`, `stage1`, `stage2`, and `beatdropd`. CI builds every kit board’s packages on branch pushes and publishes them to Cachix. The last 10 successful `main` builds per board are pinned. Older outputs become eligible for cache collection. CI also publishes the kits together as a GitHub release from `main`. [Cachix retention](https://docs.cachix.org/pins)
 
 Run `nix flake check --all-systems --no-build` to evaluate the flake or `nix flake check` on ARM Linux to run its build checks. [Source pins](docs/SOURCES.md) · [Patch notes](docs/PATCHES.md)
 
