@@ -87,7 +87,7 @@ nix build .#packages.aarch64-linux.installer-kit -o result-kit
 
 You can also build your host kit directly at `nixosConfigurations.my-mac.config.system.build.installer-kit`. [Run a locally built kit](docs/GUIDE.md#run-a-locally-built-kit)
 
-Each board's package namespace also exposes `kernel`, `mesa`, `stage1`, `stage2`, and `beatdropd`. CI builds every kit board’s packages on branch pushes and publishes them to Cachix. The last 10 successful `main` builds per board are pinned. Older outputs become eligible for cache collection. CI also publishes the kits together as a GitHub release from `main`. [Cachix retention](https://docs.cachix.org/pins)
+Each board's package namespace also exposes `kernel`, `mesa`, `stage1`, `stage2`, and `beatdropd`. CI builds and verifies the packages on branch pushes. Cachix uploads come from `main` only, with one pinned build per board. Older unreferenced outputs become eligible for garbage collection. CI publishes the installer app and kits together as a GitHub release from `main`. [Cachix retention](https://docs.cachix.org/pins)
 
 Run `nix flake check --all-systems --no-build` to evaluate the flake or `nix flake check` on ARM Linux to run its build checks. [Source pins](docs/SOURCES.md) · [Patch notes](docs/PATCHES.md)
 
