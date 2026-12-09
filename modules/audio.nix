@@ -97,15 +97,33 @@ in
       };
       script = ''
         verify_tuning() {
-          ${daemon} --config-dir ${tuningDirectory} --verify
+          ${daemon} --config-dir "$1" --verify
         }
-        if verify_tuning; then exit 0; fi
-        if [ -f ${firmwareArchive} ] && ${extractor} --output-dir ${tuningDirectory} \
-          --all-firmware ${firmwareArchive} && verify_tuning; then
-          exit 0
+        if verify_tuning ${tuningDirectory}; then exit 0; fi
+
+        read -r a b c d < <(od -An -tu1 -N4 ${acousticId})
+        [ -n "$d" ]
+        aid=$(( (a << 24) | (b << 16) | (c << 8) | d ))
+        stage=$(mktemp -d "${tuningDirectory}/.stage.XXXXXX")
+        trap 'rm -rf -- "$stage"' EXIT
+        trap 'exit 1' HUP INT TERM
+
+        if ! { [ -f ${firmwareArchive} ] &&
+          ${extractor} --output-dir "$stage" --all-firmware ${firmwareArchive} &&
+          verify_tuning "$stage"; }; then
+          rm -f -- "$stage"/*.json
+          ${extractor} --output-dir "$stage" --fetch-apple
+          verify_tuning "$stage"
         fi
-        ${extractor} --output-dir ${tuningDirectory} --fetch-apple
-        verify_tuning
+
+        rm -f -- ${tuningDirectory}/AID"$aid".json ${tuningDirectory}/AID"$aid"_spk*.json \
+          ${tuningDirectory}/AID"$aid"-*.json
+        for config_file in "$stage"/AID"$aid".json "$stage"/AID"$aid"_spk*.json "$stage"/AID"$aid"-*.json; do
+          [ -f "$config_file" ] || continue
+          chmod 0644 "$config_file"
+          mv -fT -- "$config_file" ${tuningDirectory}/"$(basename "$config_file")"
+        done
+        verify_tuning ${tuningDirectory}
       '';
       serviceConfig = {
         Type = "oneshot";

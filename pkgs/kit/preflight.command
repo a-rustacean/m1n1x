@@ -3,8 +3,14 @@
 #   bash preflight.command [GB]   GB for m1n1x, default 60
 set -uo pipefail
 kit=$(cd "$(dirname "$0")" && pwd -P)
+if [[ ${1:-} == --kit ]]; then
+  [[ $# -ge 2 && $2 == /* ]] || { echo 'Expected an absolute kit directory.' >&2; exit 2; }
+  kit=$2
+  shift 2
+fi
 m1n1x_gb=${1:-60}
-[[ "$m1n1x_gb" =~ ^[1-9][0-9]{0,3}$ ]] || { echo 'Usage: bash preflight.command [GB for m1n1x, default 60]' >&2; exit 2; }
+[[ $# -le 1 && "$m1n1x_gb" =~ ^[1-9][0-9]{0,3}$ ]] ||
+  { echo 'Usage: bash preflight.command [GB for m1n1x, default 60]' >&2; exit 2; }
 fail=0 warn=0
 ok() { printf 'ok    %s\n' "$*"; }
 bad() { printf 'FAIL  %s\n' "$*"; fail=1; }
@@ -77,6 +83,7 @@ if [[ -r "$kit/SHA256SUMS" ]]; then
   if (cd "$kit" && /usr/bin/shasum -a 256 -c --quiet SHA256SUMS); then ok 'kit files match SHA256SUMS'
   else bad 'kit files do not match SHA256SUMS'; fi
 else bad 'kit is missing SHA256SUMS'; fi
+if [[ ! -x "$kit/Install.command" ]]; then bad 'kit is missing an executable Install.command'; fi
 
 echo
 if (( fail )); then echo 'RESULT: do not install yet (FAIL above).'; exit 1; fi

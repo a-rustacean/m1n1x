@@ -6,6 +6,10 @@ Use macOS 26.6.2 or newer, AC power and a reliable internet connection. The inst
 
 ## Run the published kit
 
+Extract `m1n1x-installer-macos.zip` and open **m1n1x Installer**. Select **Download kit** and choose a folder to save the extracted kit. Enter the desired size, run the checks, and keep the **new macOS container size** from the report for the Terminal installer. The app is ad hoc signed. If macOS asks for approval, compare the ZIP with the release checksum before opening it. [Installer releases](https://github.com/a-rustacean/m1n1x/releases/latest) · [Apple’s instructions for opening downloaded apps](https://support.apple.com/en-us/102445)
+
+To install from Terminal, run the download script.
+
 ```sh
 curl -fsSL https://raw.githubusercontent.com/a-rustacean/m1n1x/main/install.sh | /bin/bash
 ```
@@ -16,7 +20,7 @@ The script checks the Mac model, archive and available space. Preflight prints t
 
 After building with `-o result-kit`, copy the directory out of the Nix store with `cp -RL result-kit m1n1x-kit`. Transfer `m1n1x-kit` to the Mac if you built it elsewhere. [Build commands](https://github.com/a-rustacean/m1n1x#build-a-kit)
 
-Open macOS Terminal in the kit directory and run preflight. Replace `60` with the size in decimal GB you want for Linux.
+In **m1n1x Installer**, select **Choose kit…** and open the extracted kit directory. For the Terminal workflow, open Terminal in that directory and run preflight. Replace `60` with the size in decimal GB you want for Linux.
 
 ```sh
 bash preflight.command 60
@@ -26,7 +30,7 @@ Read the output and resolve any failures. Keep the **new macOS container size** 
 
 ## Install and authorize the boot stub
 
-1. Confirm when the download script asks to start the installer. If you started the installer from a local kit, it goes straight to the macOS administrator prompt.
+1. After preflight, select **Continue in Terminal** in the app or confirm when the download script asks. The installer may ask for your macOS administrator password.
 2. If the installer asks you to resize macOS, enter the **new macOS container size** from preflight. Keep macOS and its recovery partitions. Select the m1n1x entry and review the partition summary before confirming.
 3. Wait for the installer to collect local Apple firmware and write the kit, then follow its shutdown instructions.
 4. Hold the power button until Startup Options appears. Select m1n1x and follow the Recovery prompts to authorize the boot stub. The Mac restarts into NixOS.

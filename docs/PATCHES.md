@@ -1,6 +1,6 @@
 # Local patches
 
-Patch numbers below match the filenames in each series. Patch headers record authors, rebases, assistance and original sign-offs. [Source pins](SOURCES.md)
+Patch numbers below match the filenames in each series. Patch headers record authors, substantive assistance and original sign-offs. [Source pins](SOURCES.md)
 
 When updating a pin, apply the local patches in order, drop patches carried upstream and rebuild the affected kits. Check cold boot and boot updates on the target Macs before treating the new stack as hardware-tested.
 
@@ -10,7 +10,7 @@ When updating a pin, apply the local patches in order, drop patches carried upst
 | --- | --- |
 | 0001 | Add bindings used by the M4 device trees, including PMU, SMC, GPU and fixed-host USB-C PHY. |
 | 0002 | Keep the CPU thermal cap, T8132 PMU and idle support, PMP reports, and platform fixes used by the M4 drivers. |
-| 0003 | Preserve Apple display cadence and vblank completion for the DCP driver. |
+| 0003 | Preserve Apple display cadence and vblank completion across the Rust IOMFB transition. |
 | 0004 | Retain the direct Graviton handoff and Air thermal controls. Remove the live U-Boot trackpad handoff on M4 laptops. |
 | 0005 | Load Bluetooth calibration by device address from the local firmware archive when direct boot omits the U-Boot property. |
 
@@ -36,6 +36,7 @@ The BCM4388 revision-six Wi-Fi mapping and iBoot trust-cache reservation now com
 | `pkgs/installer/patches/0004` | Offer the Air's macOS 27.2 restore image and recovery fallback. The shipped kit selects 26.6.2. |
 | `pkgs/installer/patches/0005` | Save the Mac's local speaker tuning for offline setup on the first Linux boot. |
 | `pkgs/installer/patches/0006` | Extend restore selection and radio firmware collection to the expanded M4 board registry. |
+| `pkgs/installer-gui/0001` | Adapt the Swift installer's interface components for m1n1x kit selection and preflight. |
 | `pkgs/mesa/opencl.patch` | Adapt the Nixpkgs OpenCL patch for Gravity Mesa's LLVM configuration and leave the Rusticl ICD to Nixpkgs. |
 
 The Python installer now includes both Mac mini Bluetooth vendors and resolves hardlinks in its firmware archive tests upstream. The local Wi-Fi alias patch builds on those tests.

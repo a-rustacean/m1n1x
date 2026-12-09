@@ -103,10 +103,42 @@ jobs:
           overwrite: true
           retention-days: 7
 
+  gui:
+    name: Build the macOS installer app
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and verify the app
+        run: |
+          mkdir dist
+          app="m1n1x Installer.app"
+          bash pkgs/installer-gui/build.sh "$app"
+          exe="$app/Contents/MacOS/m1n1x-installer"
+          "$exe" --version
+          status=0
+          "$exe" --preflight /nonexistent invalid || status=$?
+          test "$status" -eq 2
+          archive=m1n1x-installer-macos.zip
+          ditto -c -k --keepParent "$app" "dist/$archive"
+          (cd dist && shasum -a 256 "$archive" > "$archive.sha256")
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-gui
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+          retention-days: 7
+
   publish:
-    name: Publish installer kits
+    name: Publish the installer app and kits
     if: github.repository == 'a-rustacean/m1n1x' && github.ref == 'refs/heads/main'
-    needs: [boards, build]
+    needs: [boards, build, gui]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -118,6 +150,11 @@ jobs:
           merge-multiple: true
           path: dist
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer-gui
+          path: dist
+
       - name: Publish the release
         working-directory: dist
         env:
@@ -125,7 +162,9 @@ jobs:
           KIT_MATRIX: ${{ needs.boards.outputs.matrix }}
         run: |
           jq '[.[] | {key: .model, value: .board}] | from_entries' <<< "$KIT_MATRIX" > boards.json
-          assets=(boards.json)
+          gui=m1n1x-installer-macos.zip
+          sha256sum --check --strict "$gui.sha256"
+          assets=(boards.json "$gui" "$gui.sha256")
           for board in $(jq -r '.[].board' <<< "$KIT_MATRIX"); do
             archive="m1n1x-$board.tar.gz"
             sha256sum --check --strict "$archive.sha256"
@@ -149,8 +188,8 @@ jobs:
             fi
           else
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
-              --title "Installer kits (${GITHUB_SHA::12})" \
-              --notes "Experimental dual-boot kits for Apple M4, M4 Pro, and M4 Max. Read the [installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/GUIDE.md) before installing."
+              --title "m1n1x installer (${GITHUB_SHA::12})" \
+              --notes "Download m1n1x-installer-macos.zip to prepare a dual-boot install on Apple M4, M4 Pro, or M4 Max. Read the [installation guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/GUIDE.md) before installing."
           fi
 
           gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber

@@ -18,11 +18,11 @@
   # Must match CONFIG_LOCALVERSION.
   modDirVersion = "7.3.0-m1n1x";
 
-  # Source for Gravity's stable 7.3.0-539.gravity package.
+  # Source for Gravity's stable 7.3.0-542.gravity package.
   src = fetchzip {
-    url = "https://codeload.github.com/GravityLinux/linux/tar.gz/1f0456152eb5c87018fbd26b6f1b7773d5dfb6ef";
+    url = "https://codeload.github.com/GravityLinux/linux/tar.gz/c4457476daa4ab192877cf526d7cee6abcf71838";
     extension = "tar.gz";
-    hash = "sha256-X3K5C1EnhLzRfUFE2FGLxIzcNhGhwmzyuQWw6YuBp9I=";
+    hash = "sha256-wyRb8VXvG7ZR2Jlo9BlrLHpSb8wX3Ai0iyKaN4Q3K2k=";
   };
 
   # Shared M4 platform support and direct Graviton handoff.

@@ -22,13 +22,15 @@ The M4 Max Mac Studio (`j575c`) still needs a device tree for Gravity’s kernel
 
 ## Install from macOS
 
-Back up your Mac before resizing the internal disk. Run from Terminal on macOS 26.6.2 or newer.
+Back up your Mac and use macOS 26.6.2 or newer. Download `m1n1x-installer-macos.zip` from the latest installer release. The app downloads the kit for your Mac or opens a locally built kit, checks it and shows the space to keep for macOS. Continue in Terminal for partitioning and follow the Recovery prompts to authorize the boot stub. [Installer releases](https://github.com/a-rustacean/m1n1x/releases/latest) · [Installation guide](docs/GUIDE.md)
+
+You can also start from Terminal.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/a-rustacean/m1n1x/main/install.sh | /bin/bash
 ```
 
-The script selects and verifies the kit from the latest release, runs read-only preflight, and asks before starting the installer. Preflight plans for 60 GB of Linux space. Use `/bin/bash -s -- 80` to plan for 80 GB. [Install and authorize the boot stub](docs/GUIDE.md) · [Installer releases](https://github.com/a-rustacean/m1n1x/releases/latest)
+The script selects and verifies the kit from the latest release, runs read-only preflight, and asks before starting the installer. Preflight plans for 60 GB of Linux space. Use `/bin/bash -s -- 80` to plan for 80 GB.
 
 The published kits boot to a local console with automatic login and passwordless sudo. Build a kit with your own users and access settings for a permanent install.
 
@@ -91,10 +93,10 @@ Run `nix flake check --all-systems --no-build` to evaluate the flake or `nix fla
 
 ## Credits
 
-- Gravity Linux provides the kernel integration, Graviton bootloader, macOS installer and Mesa GPU drivers. [Gravity Linux](https://github.com/GravityLinux)
+- Gravity Linux provides the kernel integration, Graviton bootloader, Python installer, Swift installer interface and Mesa GPU drivers. [Gravity Linux](https://github.com/GravityLinux)
 - Asahi Linux developed m1n1, the Apple Silicon bootloader that Graviton forks. [Asahi Linux](https://asahilinux.org/) · [m1n1](https://github.com/AsahiLinux/m1n1)
 - Firn contributed packaging, boot code and tests under the original notice `Copyright (c) 2026 Youwes09 and the Firn contributors`. Original kernel patch authors and sign-offs are in its patch history. [Firn](https://github.com/a-rustacean/Firn) · [Patch history](https://github.com/a-rustacean/Firn/commit/9b58444) · [Earlier hardware reports](https://github.com/a-rustacean/Firn/blob/f08e0b81061a5fc49442da213ea30c1e36122775/docs/ISSUES.md)
 
 ## License
 
-m1n1x is available under the MIT License. [Full license](LICENSE)
+m1n1x is available under the MIT License. The macOS app uses Gravity’s GPL-2.0-only Swift interface code and includes its license and source. [Full project license](LICENSE) · [Component sources](docs/SOURCES.md)

@@ -12,6 +12,12 @@ download() {
 }
 
 main() (
+  output=
+  if [[ ${1:-} == --download-only ]]; then
+    [[ $# == 2 && $2 == /* ]] || die 'Usage: --download-only /absolute/path/to/new-kit'
+    output=$2
+    shift 2
+  fi
   size=${1:-60}
   if (( $# > 1 )) || [[ ! $size =~ ^[1-9][0-9]{0,3}$ ]]; then
     die 'Pass the desired Linux size in decimal GB, for example: bash -s -- 80.'
@@ -19,7 +25,7 @@ main() (
 
   [[ $(uname -s) == Darwin && $(uname -m) == arm64 ]] || die 'Run from native arm64 macOS.'
   model=$(sysctl -n hw.model)
-  if ! { exec 3<>/dev/tty; } 2>/dev/null; then
+  if [[ -z $output ]] && ! { exec 3<>/dev/tty; } 2>/dev/null; then
     die 'Open Terminal to run the interactive installer.'
   fi
 
@@ -34,7 +40,8 @@ main() (
   fi
 
   work=$(mktemp -d "${TMPDIR:-/tmp}/m1n1x-download.XXXXXXXX")
-  trap 'rm -rf -- "$work"' EXIT
+  incomplete=
+  trap 'rm -rf -- "$work"; if [[ -n $incomplete ]]; then rm -rf -- "$incomplete"; fi' EXIT
   cd "$work"
 
   asset_url="$repo/releases/download/$tag"
@@ -58,10 +65,17 @@ main() (
   actual=$(shasum -a 256 "$archive")
   [[ $actual == "$expected" ]] || die 'The downloaded kit failed its SHA-256 check.'
 
-  mkdir kit
-  tar -xzf "$archive" -C kit
-  [[ $(cat kit/board) == "$board" && $(cat kit/model) == "$model" ]] ||
+  kit=${output:-kit}
+  mkdir "$kit" || die 'Could not create the kit destination.'
+  if [[ -n $output ]]; then incomplete=$output; fi
+  tar -xzf "$archive" -C "$kit"
+  [[ $(cat "$kit/board") == "$board" && $(cat "$kit/model") == "$model" ]] ||
     die 'The downloaded kit targets a different Mac.'
+  if [[ -n $output ]]; then
+    incomplete=
+    printf 'Saved installer kit to %s.\n' "$output"
+    exit 0
+  fi
   /bin/bash kit/preflight.command "$size"
 
   printf '\nHave you verified your backup and want to start the installer? [y/N] ' >&3

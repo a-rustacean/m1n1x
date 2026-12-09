@@ -9,14 +9,14 @@
 let
   extractor = python3.pkgs.buildPythonApplication {
     pname = "gravity-firmware";
-    version = "2026-12-06";
+    version = "2026-12-09";
     pyproject = true;
     build-system = [ python3.pkgs.setuptools ];
     src = fetchFromGitHub {
       owner = "GravityLinux";
       repo = "scripts";
-      rev = "f14e380e42577db82e2dedfd797445904ea363f2";
-      hash = "sha256-t3XANRGGbLVvB21cdXCin8EgJMpeiabu894BoA/8ONQ=";
+      rev = "6e4b8776141a8b0da13a537cb8ae4147824564fa";
+      hash = "sha256-Fgw0NXqPy+8wWAMSM5rog8dhgzLDYYdKAt2Aha8lL7M=";
     };
     checkPhase = ''
       runHook preCheck
@@ -34,12 +34,12 @@ let
 in
 rustPlatform.buildRustPackage {
   pname = "beatdropd";
-  version = "0.1.0-unstable-2026-12-07";
+  version = "0.1.0-unstable-2026-12-09";
   src = fetchFromGitHub {
     owner = "GravityLinux";
     repo = "beatdropd";
-    rev = "2f9b2168d99d82b0984ef18d5e91a3df01a91d14";
-    hash = "sha256-d4atxoYor0F5g8etyEUXmb9bkozVqycaT22ejlwQlXQ=";
+    rev = "f872eb0b1ba3c6ee429a5cbe2973b90be13d049f";
+    hash = "sha256-7aAOtXkoUyxC58+KM9wnVVq4YWvJpkRPQIFhNDjKn6c=";
   };
   cargoHash = "sha256-bWYsIPBfYmPMn+T+72fMR7325l3lX1fe6FFBf4BPJNQ=";
   buildFeatures = [ "pipewire" ];
