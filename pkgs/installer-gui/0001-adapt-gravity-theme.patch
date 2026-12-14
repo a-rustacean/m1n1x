@@ -8,7 +8,7 @@ Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
 ---
 --- a/Sources/GravityInstaller/InstallerTheme.swift
 +++ b/Sources/GravityInstaller/InstallerTheme.swift
-@@ -28,99 +28,11 @@
+@@ -28,98 +28,11 @@
  }
  
  struct InstallerTitleBar: View {
@@ -89,17 +89,16 @@ Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
 -}
 -
 -/// Preserve SwiftUI's window callbacks while making the installer's red close
--/// button quit the idle app, even if a utility window is still present.
+-/// button always quit the app cleanly, even during an active installation or if
+-/// a utility window is still present.
 -final class InstallerMainWindowDelegate: NSObject, NSWindowDelegate {
 -    weak var original: NSWindowDelegate?
 -    weak var model: InstallerModel?
 -    @MainActor func windowShouldClose(_ sender: NSWindow) -> Bool {
--        if model?.busy == true && model?.screen == .installing { NSSound.beep(); return false }
--        return original?.windowShouldClose?(sender) ?? true
+-        original?.windowShouldClose?(sender) ?? true
 -    }
 -    @MainActor func windowWillClose(_ notification: Notification) {
 -        original?.windowWillClose?(notification)
--        guard !(model?.busy == true && model?.screen == .installing) else { return }
 -        DispatchQueue.main.async { NSApp.terminate(nil) }
 -    }
 -    override func responds(to selector: Selector!) -> Bool { super.responds(to: selector) || original?.responds(to: selector) == true }
@@ -109,7 +108,7 @@ Assisted-by: OpenAI Codex (GPT-6.2 Sol High)
      }
  }
  
-@@ -141,81 +53,3 @@
+@@ -140,81 +53,3 @@
  struct InstallerButtonStyle: ButtonStyle {
      func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.85 : 1) }
  }

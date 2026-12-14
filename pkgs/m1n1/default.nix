@@ -11,14 +11,14 @@ assert lib.elem stage [
 ];
 m1n1.overrideAttrs (
   finalAttrs: old: {
-    version = "1.6.1-unstable-2026-12-03";
+    version = "1.6.1-unstable-2026-12-13";
 
     src = fetchFromGitHub {
       owner = "GravityLinux";
       repo = "bootloader";
-      rev = "5b9c348d259ff85ad03949224c8d7dc8d9278989";
+      rev = "fb1d12f4cb3105052c784507516f923fa59b0afe";
       fetchSubmodules = true;
-      hash = "sha256-RcXu6kPPcaSn5IJf3HGXfgrtA401+jyKFu7ANrNx3uE=";
+      hash = "sha256-JTZT67ybl6wrSfulz4MD4opEfoWxNJb7CTmWl60R+kw=";
     };
 
     cargoDeps = rustPlatform.fetchCargoVendor {
@@ -35,7 +35,7 @@ m1n1.overrideAttrs (
       "RELEASE=1"
       "CHAINLOADING=${if stage == 1 then "1" else "0"}"
       "LOGO=custom"
-      # No DCP support for the M4 yet.
+      # Leave display initialization to Linux.
       "NO_DISPLAY=1"
     ];
 
@@ -47,7 +47,7 @@ m1n1.overrideAttrs (
     '';
 
     env = (old.env or { }) // {
-      M1N1_VERSION_TAG = "m1n1x-5b9c348-stage${toString stage}";
+      M1N1_VERSION_TAG = "m1n1x-fb1d12f-stage${toString stage}";
     };
   }
 )

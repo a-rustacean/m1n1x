@@ -8,8 +8,8 @@ if [[ $# != 1 || $1 != *.app || -e $1 ]]; then
   exit 2
 fi
 output=$1
-revision=f258b8ccae20993832f7d03b9472dd57e3ee80a4
-archive_sha=844e512ba1f87a4c8e1d19bec52bad536cf104318711f35605a1fc74b464cbee
+revision=1db840c09ebe786747c4df7861d8226aa18cac40
+archive_sha=5174efa0c624e8cc0a6508d16cedb2e74c9488e649dba7bc8885840942487613
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/m1n1x-gui.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT

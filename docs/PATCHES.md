@@ -11,7 +11,7 @@ When updating a pin, apply the local patches in order, drop patches carried upst
 | 0001 | Add bindings used by the M4 device trees, including PMU, SMC, GPU and fixed-host USB-C PHY. |
 | 0002 | Keep the CPU thermal cap, T8132 PMU and idle support, PMP reports, and platform fixes used by the M4 drivers. |
 | 0003 | Preserve Apple display cadence and vblank completion across the Rust IOMFB transition. |
-| 0004 | Retain the direct Graviton handoff and Air thermal controls. Remove the live U-Boot trackpad handoff on M4 laptops. |
+| 0004 | Retain the direct Graviton handoff and the local J713 CPU and chassis thermal limits. Remove the live U-Boot trackpad handoff on M4 laptops. |
 | 0005 | Load Bluetooth calibration by device address from the local firmware archive when direct boot omits the U-Boot property. |
 
 ## Graviton

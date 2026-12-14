@@ -61,34 +61,21 @@ jobs:
 
       - name: Build the board packages and verify the kit
         run: |
-          nix build -L ".#packages.aarch64-linux.$BOARD.cache-root" -o result-cache
-          test "$(cat result-cache/installer-kit/board)" = "$BOARD"
-          test "$(cat result-cache/installer-kit/model)" = "$MODEL"
-          (cd result-cache/installer-kit && sha256sum --check --quiet SHA256SUMS)
+          nix build -L ".#packages.aarch64-linux.$BOARD.installer-kit" -o result-kit
+          test "$(cat result-kit/board)" = "$BOARD"
+          test "$(cat result-kit/model)" = "$MODEL"
+          (cd result-kit && sha256sum --check --quiet SHA256SUMS)
 
       - name: Check the shared kernel and every board device tree
         if: matrix.board == 'j773g'
         run: nix build -L --no-link .#checks.aarch64-linux.kernel-modules
-
-      - name: Cache the latest main build
-        if: github.repository == 'a-rustacean/m1n1x' && github.ref == 'refs/heads/main'
-        env:
-          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
-        run: |
-          if [[ -z "$CACHIX_AUTH_TOKEN" ]]; then
-            echo '::warning::Add the CACHIX_AUTH_TOKEN repository secret to publish packages.'
-            exit 0
-          fi
-
-          cachix push m1n1x ./result-cache
-          cachix pin m1n1x "main-$BOARD" ./result-cache --keep-revisions 1
 
       - name: Archive the kit
         run: |
           mkdir -p dist
           archive="m1n1x-$BOARD.tar.gz"
           # The OS image inside the kit is already compressed.
-          tar -C result-cache/installer-kit -cf - . | gzip -n -1 > "dist/$archive"
+          tar -C result-kit -cf - . | gzip -n -1 > "dist/$archive"
           cd dist
           sha256sum "$archive" > "$archive.sha256"
 
@@ -100,6 +87,22 @@ jobs:
           compression-level: 0
           overwrite: true
           retention-days: 7
+
+      - name: Cache the latest hardware packages
+        if: github.repository == 'a-rustacean/m1n1x' && github.ref == 'refs/heads/main' && matrix.board == 'j773g'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          if [[ -z "$CACHIX_AUTH_TOKEN" ]]; then
+            echo '::warning::Add CACHIX_AUTH_TOKEN to upload the hardware packages.'
+            exit 0
+          fi
+
+          nix build -L ".#packages.aarch64-linux.$BOARD.cache-root" -o result-cache
+          cachix push m1n1x ./result-cache
+          cachix pin m1n1x main-hardware ./result-cache --keep-revisions 1
 
   gui:
     name: Build the macOS installer app

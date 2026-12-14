@@ -290,7 +290,7 @@ index 0631031..a32ef52 100644
  	devm_clk_put(dev, dcp->clk);
  	dcp->clk = NULL;
 diff --git a/drivers/gpu/drm/apple/dcp.h b/drivers/gpu/drm/apple/dcp.h
-index 14c2662..49c98e2 100644
+index 4015831..51d72de 100644
 --- a/drivers/gpu/drm/apple/dcp.h
 +++ b/drivers/gpu/drm/apple/dcp.h
 @@ -4,6 +4,9 @@
@@ -329,8 +329,8 @@ index 14c2662..49c98e2 100644
  	/* Reference to the DCP device owning this CRTC */
  	struct platform_device *dcp;
  };
-@@ -49,6 +69,15 @@ void dcp_flush(struct drm_crtc *crtc, struct drm_atomic_commit *commit);
- bool dcp_is_initialized(struct platform_device *pdev);
+@@ -50,6 +70,15 @@ bool dcp_is_initialized(struct platform_device *pdev);
+ bool dcp_is_unhealthy(struct platform_device *pdev);
  void apple_crtc_vblank(struct apple_crtc *apple);
  void dcp_drm_crtc_vblank(struct apple_crtc *crtc);
 +void dcp_drm_crtc_vblank_next(struct apple_crtc *crtc);

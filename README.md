@@ -16,7 +16,7 @@ Run NixOS directly on an Apple Silicon Mac alongside macOS. m1n1x provides board
 | 24-inch iMac (M4, two ports) (`Mac16,2`) | `j623` | `nixosModules.j623` | `j623.installer-kit` |
 | 24-inch iMac (M4, four ports) (`Mac16,3`) | `j624` | `nixosModules.j624` | `j624.installer-kit` |
 
-The new kits use Gravity’s M4 kernel and still need physical boot and peripheral testing. The iMac profiles use Gravity’s device trees and radio mappings verified against Apple firmware. [Gravity board profiles](https://github.com/GravityLinux/installer/blob/945ed10ee68637715fb5d780d2a2bc6ea036eb06/docs/m4-boards.md) · [Source pins](docs/SOURCES.md)
+The new kits use Gravity’s M4 kernel and still need physical boot and peripheral testing. The iMac profiles use Gravity’s device trees and radio mappings verified against Apple firmware. [Gravity board profiles](https://github.com/GravityLinux/installer/blob/1db840c09ebe786747c4df7861d8226aa18cac40/docs/m4-boards.md) · [Source pins](docs/SOURCES.md)
 
 The M4 Max Mac Studio (`j575c`) still needs a device tree for Gravity’s kernel and Graviton. Aurora’s tested board tree uses additional kernel files and a different bootloader. [M4 Max Mac Studio hardware report](https://github.com/aurora-silicon/linux/issues/1498)
 
@@ -78,16 +78,16 @@ With `hardware.m1n1x.image.enable = true`, the host gets an ext4 root image and 
 Use an `aarch64-linux` machine, VM or Nix remote builder.
 
 ```sh
-# Bundled M4 Mac mini demo, from this repository. Use j713 for the Air.
-nix build .#packages.aarch64-linux.j773g.installer-kit -o result-kit
+# Bundled M4 Mac mini demo. Use j713 for the Air.
+nix build github:a-rustacean/m1n1x#packages.aarch64-linux.j773g.installer-kit -o result-kit
 
-# Your host, from your own flake using the package alias above.
-nix build .#packages.aarch64-linux.installer-kit -o result-kit
+# Your host, using the package alias in /personal/config.
+nix build /personal/config#packages.aarch64-linux.installer-kit -o result-kit
 ```
 
-You can also build your host kit directly at `nixosConfigurations.my-mac.config.system.build.installer-kit`. [Run a locally built kit](docs/GUIDE.md#run-a-locally-built-kit)
+You can also build `/personal/config#nixosConfigurations.my-mac.config.system.build.installer-kit` directly. [Run a locally built kit](docs/GUIDE.md#run-a-locally-built-kit)
 
-Each board's package namespace also exposes `kernel`, `mesa`, `stage1`, `stage2`, and `beatdropd`. CI builds and verifies the packages on branch pushes. Cachix uploads come from `main` only, with one pinned build per board. Older unreferenced outputs become eligible for garbage collection. CI publishes the installer app and kits together as a GitHub release from `main`. [Cachix retention](https://docs.cachix.org/pins)
+Each board's package namespace also exposes `kernel`, `mesa`, `stage1`, `stage2`, and `beatdropd`. CI builds and verifies the kits on branch pushes. On `main`, CI publishes the installer app and kits to GitHub Releases and pins the latest shared hardware packages in Cachix when space permits. [Cachix retention](https://docs.cachix.org/pins)
 
 Run `nix flake check --all-systems --no-build` to evaluate the flake or `nix flake check` on ARM Linux to run its build checks. [Source pins](docs/SOURCES.md) · [Patch notes](docs/PATCHES.md)
 

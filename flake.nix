@@ -32,6 +32,13 @@
           ];
         }
       );
+
+      hardwarePackages = nixosConfigurations.j773g.config.hardware.m1n1x.packages;
+      cache-root = pkgs.linkFarm "m1n1x-hardware-cache-root" (
+        lib.mapAttrsToList (name: path: { inherit name path; }) (
+          hardwarePackages // { kernel-modules = hardwarePackages.kernel.modules; }
+        )
+      );
     in
     {
       inherit nixosModules nixosConfigurations;
@@ -44,19 +51,6 @@
           boardPackages = cfg.hardware.m1n1x.packages // {
             inherit installer-kit;
           };
-
-          # A Cachix pin protects this root and every package output it references.
-          cache-root = pkgs.linkFarm "m1n1x-${board}-cache-root" (
-            lib.concatLists (
-              lib.mapAttrsToList (
-                packageName: package:
-                map (output: {
-                  name = if output == "out" then packageName else "${packageName}-${output}";
-                  path = package.${output};
-                }) package.outputs
-              ) boardPackages
-            )
-          );
         in
         # A package at this level must be a derivation for `nix flake check`.
         installer-kit.overrideAttrs (previous: {
